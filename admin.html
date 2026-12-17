@@ -165,6 +165,7 @@ textarea.in{height:auto;padding:10px 12px;min-height:84px;resize:vertical}
 .pre{border:1px solid var(--line);border-radius:14px;overflow:hidden;text-align:left}.pre.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
 .pre .sw{height:58px;display:flex;align-items:center;justify-content:center;gap:8px;font:600 18px var(--serif)}.pre .sw i{width:26px;height:26px;border-radius:6px}
 .pre span{display:block;padding:8px 10px;font-size:12px;font-weight:700}
+.aut{display:inline-block;margin-left:4px;padding:2px 8px;min-height:24px;border:1px solid var(--line);border-radius:6px;font-size:11px;font-weight:700;color:var(--mut)}.aut.on{color:var(--acc);border-color:var(--acc)}
 .warnb{border:1px solid var(--hot);color:#f3b3ad;border-radius:10px;padding:10px 12px;font-size:13px;margin-top:12px}.okb{color:#7ccf8a;font-size:13px;font-weight:700;margin-top:12px}
 @media(max-width:600px){.crow{grid-template-columns:1fr auto}.crow .in{grid-column:1/3;width:100%}.crow small{grid-column:1/3}}
 @media(max-width:1250px){.app{grid-template-columns:210px minmax(0,1fr) 340px}.board{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:22px 20px 60px}}
@@ -271,6 +272,7 @@ const U={
 'every day':'щодня','Mon–Fri':'Пн–Пт','weekends':'вихідні','Menu deleted':'Меню видалено','Tap the cross again to delete this menu. Its dishes go back to their usual sections.':'Натисніть хрестик ще раз, щоб видалити це меню. Його страви повернуться у звичні розділи.',
 'Guest view is back to the real time':'Вигляд для гостя знову за реальним часом',
 'Mon':'Пн','Tue':'Вт','Wed':'Ср','Thu':'Чт','Fri':'Пт','Sat':'Сб','Sun':'Нд','Monday':'Понеділок','Tuesday':'Вівторок','Wednesday':'Середа','Thursday':'Четвер','Friday':'Пʼятниця','Saturday':'Субота','Sunday':'Неділя',
+'Main text':'Основний текст','Secondary text':'Додатковий текст','Dish names, headings and descriptions.':'Назви страв, заголовки та описи.','Weights, hints, inactive sections and small notes.':'Вага, підказки, неактивні розділи та дрібні примітки.','Auto: follows the background':'Авто: підбирається під фон','Custom · back to auto':'Свій колір · повернути авто','White & gold':'Білий і золотий','Sand & terracotta':'Пісочний і теракота','White & black':'Білий і чорний',
 'Apple Pay':'Apple Pay','Card':'Картка',
 'Champagne':'Шампанське','Sparkling wine':'Ігристе вино','White wine':'Біле вино','Orange wine':'Оранжеве вино','Rosé wine':'Рожеве вино','Red wine':'Червоне вино','Whisky':'Віскі','Rum':'Ром','Vodka':'Горілка','Tequila':'Текіла','Gin':'Джин','Brandy & cognac':'Бренді та коньяк','Liqueurs':'Лікери','Bitters & vermouth':'Біттери та вермут','dry':'сухе','semi-dry':'напівсухе','semi-sweet':'напівсолодке','Italy':'Італія','France':'Франція','Spain':'Іспанія','Germany':'Німеччина','Chile':'Чилі','Georgia':'Грузія','Ukraine':'Україна','New Zealand':'Нова Зеландія'
 };
@@ -295,6 +297,7 @@ const R=[
  [/^When (.+?) is open, and menus served only at certain times, like breakfast\.$/,(m,v)=>`Коли ${v} працює, і меню, які подаються лише в певний час, як-от сніданок.`],
  [/^Ticked dishes move into (.+?) and show only at its hours\. Untick to put a dish back in its usual section\.$/,(m,v)=>`Позначені страви переходять у ${v} і показуються лише в його години. Зніміть позначку, щоб повернути страву в звичний розділ.`],
  [/^The accent is hard to see on this background \(contrast (.+?) : 1\)\. Prices, buttons and icons use the accent, so pick a lighter or darker one\. Aim for 3 : 1 or more\.$/,(m,r)=>`Акцент погано видно на цьому фоні (контраст ${r} : 1). Ціни, кнопки й іконки мають акцентний колір, тож виберіть світліший або темніший. Бажано 3 : 1 або більше.`],
+ [/^text contrast (.+)$/,(m,r)=>`контраст тексту ${r}`],[/^The main text is hard to read on this background \(contrast (.+?) : 1\)\. Aim for 4\.5 : 1 or more\.$/,(m,r)=>`Основний текст погано читається на цьому фоні (контраст ${r} : 1). Бажано 4,5 : 1 або більше.`],[/^The secondary text is too faint on this background \(contrast (.+?) : 1\)\. Aim for 3 : 1 or more\.$/,(m,r)=>`Додатковий текст надто блідий на цьому фоні (контраст ${r} : 1). Бажано 3 : 1 або більше.`],[/^Four colours make the guest menu look like (.+?): background, main text, secondary text and accent\. Cards, lines and the button glow are worked out from them\.$/,(m,v)=>`Чотири кольори роблять меню для гостей схожим на ${v}: фон, основний текст, додатковий текст і акцент. Картки, лінії та сяйво кнопок розраховуються з них.`],[/^Pick the (main text|secondary text) colour$/,(m,k)=>`Вибрати колір: ${k==='main text'?'основний текст':'додатковий текст'}`],[/^(Main text|Secondary text) colour code$/,(m,k)=>`Код кольору: ${k==='Main text'?'основний текст':'додатковий текст'}`],
  [/^accent contrast (.+)$/,(m,r)=>`контраст акценту ${r}`],
  [/^Guest view now shows (\w+) (.+)$/,(m,d,t)=>`Вигляд для гостя: ${DAY(d)} ${t}`],[/^Guest view switched to Table (\S+)$/,(m,t)=>`Вигляд для гостя: стіл ${t}`],[/^Link for Table (\S+) copied$/,(m,t)=>`Посилання для столу ${t} скопійовано`],
  [/^Table (\S+): (new|preparing|ready|served)$/,(m,t,s)=>`Стіл ${t}: ${ST[s]}`],[/^Table (\S+) paid (.+?)( incl\. tip)?$/,(m,t,v,x)=>`Стіл ${t} оплатив ${v}${x?' з чайовими':''}`],
@@ -446,26 +449,34 @@ const renderReviews=()=>{const r=REV[ven]||{},url=r.url||'',ok=/^https?:\/\/\S+\
 
 // brand colours (guest menu reads mr-theme per venue)
 const THD={bg:'#0B0B0B',acc:'#C9A86A'};
-const PRE=[['Black & gold','#0B0B0B','#C9A86A'],['Navy & brass','#0E1A2B','#C8A45C'],['Forest & cream','#12241B','#E2C994'],['Espresso & caramel','#1B120D','#D29A5B'],['Ivory & bordeaux','#F6F1E7','#7A1F2B'],['White & olive','#FFFFFF','#5E6B2F']];
+const PRE=[['Black & gold','#0B0B0B','#C9A86A'],['Navy & brass','#0E1A2B','#C8A45C'],['Forest & cream','#12241B','#E2C994'],['Espresso & caramel','#1B120D','#D29A5B'],['Ivory & bordeaux','#F6F1E7','#7A1F2B'],['White & olive','#FFFFFF','#5E6B2F'],['White & gold','#FFFFFF','#A8874F'],['Sand & terracotta','#F4EEE4','#B5552F'],['White & black','#FFFFFF','#111111']];
 let THM=LS.get('mr-theme',{})||{};
 const hx=h=>{h=String(h||'').trim().replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');return /^[0-9a-f]{6}$/i.test(h)?[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)):null};
 const lum=c=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2])};
 const cr=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
 const curTh=()=>({...THD,...(THM[ven]||{})});
-const saveTh=(t,msg)=>{const c=curTh(),n={...c,...t};if(n.bg.toUpperCase()===THD.bg&&n.acc.toUpperCase()===THD.acc)delete THM[ven];else THM[ven]={bg:n.bg.toUpperCase(),acc:n.acc.toUpperCase()};LS.set('mr-theme',THM);if(msg!==false)toast(msg||'Saved · live in the guest menu')};
-const thCheck=()=>{const t=curTh(),b=hx(t.bg),a=hx(t.acc);if(!b||!a)return '';const r=cr(a,b),out=[];
+const autoTx=(bg,k)=>{const b=hx(bg),lt=b&&lum(b)>.4;return k==='ink'?(lt?'#1C1915':'#F2EDE4'):(lt?'#6F6A62':'#8C8C8C')};
+const effTx=(t,k)=>t[k]||autoTx(t.bg,k);
+const saveTh=(t,msg)=>{const c=curTh(),n={...c,...t};const o={bg:n.bg.toUpperCase(),acc:n.acc.toUpperCase()};if(n.ink)o.ink=n.ink.toUpperCase();if(n.mut)o.mut=n.mut.toUpperCase();if(o.bg===THD.bg&&o.acc===THD.acc&&!o.ink&&!o.mut)delete THM[ven];else THM[ven]=o;LS.set('mr-theme',THM);if(msg!==false)toast(msg||'Saved · live in the guest menu')};
+const thCheck=()=>{const t=curTh(),b=hx(t.bg),a=hx(t.acc),ik=hx(effTx(t,'ink')),mu=hx(effTx(t,'mut'));if(!b||!a||!ik||!mu)return '';const r=cr(a,b),ri=cr(ik,b),rm=cr(mu,b),out=[];
+ if(ri<4.5)out.push(`The main text is hard to read on this background (contrast ${ri.toFixed(1)} : 1). Aim for 4.5 : 1 or more.`);
+ if(rm<3)out.push(`The secondary text is too faint on this background (contrast ${rm.toFixed(1)} : 1). Aim for 3 : 1 or more.`);
  if(r<3)out.push(`The accent is hard to see on this background (contrast ${r.toFixed(1)} : 1). Prices, buttons and icons use the accent, so pick a lighter or darker one. Aim for 3 : 1 or more.`);
  const l=lum(b);if(l>.18&&l<.4)out.push('A mid-tone background makes text hard to read. Go clearly darker or clearly lighter.');
- return out.length?out.map(x=>`<div class="warnb">${x}</div>`).join(''):`<div class="okb">Easy to read · accent contrast ${r.toFixed(1)} : 1</div>`};
+ return out.length?out.map(x=>`<div class="warnb">${x}</div>`).join(''):`<div class="okb">Easy to read · text contrast ${ri.toFixed(1)} : 1 · accent contrast ${r.toFixed(1)} : 1</div>`};
+const syncAuto=()=>{const t=curTh();['ink','mut'].forEach(k=>{if(t[k])return;const v=autoTx(t.bg,k),a=$(`[data-thc=${k}]`),b=$(`[data-thx=${k}]`);if(a)a.value=v;if(b&&document.activeElement!==b)b.value=v})};
+const txRow=(t,k,l,hint)=>{const v=effTx(t,k),au=!t[k];return `<div class="crow"><div><b>${l}</b></div><input type="color" data-thc="${k}" value="${v}" aria-label="Pick the ${l.toLowerCase()} colour"><input class="in" data-thx="${k}" value="${v}" maxlength="7" spellcheck="false" aria-label="${l} colour code"><small>${hint} <button class="aut${au?' on':''}" data-thauto="${k}">${au?'Auto: follows the background':'Custom · back to auto'}</button></small></div>`};
 const renderBrand=()=>{const t=curTh();
- $('#main').innerHTML=`<div class="hd"><div><h1>Brand colours</h1><p>Two colours make the guest menu look like ${VEN[ven].name}. Everything else, like cards, lines and the gold button glow, is worked out from them.</p></div></div>
+ $('#main').innerHTML=`<div class="hd"><div><h1>Brand colours</h1><p>Four colours make the guest menu look like ${VEN[ven].name}: background, main text, secondary text and accent. Cards, lines and the button glow are worked out from them.</p></div></div>
  <div class="box"><h2>Your colours</h2><p class="note">Type a colour code such as #0B0B0B, or tap the swatch to pick one. The phone on the right changes as you go.</p>
   <div class="crow"><div><b>Background</b></div><input type="color" data-thc="bg" value="${t.bg}" aria-label="Pick the background colour"><input class="in" data-thx="bg" value="${t.bg}" maxlength="7" spellcheck="false" aria-label="Background colour code"><small>The page behind the menu, and dark parts like section headers.</small></div>
+  ${txRow(t,'ink','Main text','Dish names, headings and descriptions.')}
+  ${txRow(t,'mut','Secondary text','Weights, hints, inactive sections and small notes.')}
   <div class="crow"><div><b>Accent</b></div><input type="color" data-thc="acc" value="${t.acc}" aria-label="Pick the accent colour"><input class="in" data-thx="acc" value="${t.acc}" maxlength="7" spellcheck="false" aria-label="Accent colour code"><small>Prices, buttons, icons, the active section and the waiter button.</small></div>
   <div id="thck">${thCheck()}</div>
   <div style="margin-top:14px"><button class="go g2" data-thrst>Back to standard black &amp; gold</button></div></div>
  <div class="box"><h2>Ready-made pairs</h2><p class="note">A quick start. You can fine-tune either colour after.</p>
-  <div class="pres">${PRE.map(([n,b,a])=>`<button class="pre${t.bg.toUpperCase()===b&&t.acc.toUpperCase()===a?' on':''}" data-pre="${b}|${a}"><div class="sw" style="background:${b};color:${a}"><i style="background:${a}"></i>Aa</div><span>${n}</span></button>`).join('')}</div></div>
+  <div class="pres">${PRE.map(([n,b,a])=>`<button class="pre${t.bg.toUpperCase()===b&&t.acc.toUpperCase()===a?' on':''}" data-pre="${b}|${a}"><div class="sw" style="background:${b};color:${autoTx(b,'ink')}"><i style="background:${a}"></i>Aa</div><span>${n}</span></button>`).join('')}</div></div>
  <p class="note">Colours are saved for each restaurant separately. Logos stay as they are, so a gold logo may need a version in the new colour.</p>`;
 };
 
@@ -559,7 +570,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-clo
   added=added.filter(a=>a.id!==d.del);LS.set('mr-add',added);['.jpg','.mp4','.p0','.p1','.p2','.p3'].forEach(x=>IDB.del(d.del+x).catch(()=>{}));$('#dw').classList.remove('show');editId=null;renderMenu();toast('Deleted');return}
  if(d.reset){['.jpg','.mp4','.p0','.p1','.p2','.p3'].forEach(x=>IDB.del(d.reset+x).catch(()=>{}));if(AM[d.reset]){URL.revokeObjectURL(AM[d.reset]);delete AM[d.reset]}delete ov[d.reset];LS.set('mr-ov',ov);drawer(d.reset);if(view==='menu')renderMenu();toast('Back to the original');return}
  if(d.v!==undefined&&t.closest('[data-arr]')){t.classList.toggle('on');const g=t.closest('[data-arr]');setOv(editId,{[g.dataset.arr]:[...g.querySelectorAll('button.on')].map(b=>b.dataset.v)});return}
- if(d.pre){const [b,a]=d.pre.split('|');saveTh({bg:b,acc:a});renderBrand();return}
+ if(d.thauto){const k=d.thauto,t=curTh();saveTh({[k]:t[k]?null:effTx(t,k)});renderBrand();return}
+ if(d.pre){const [b,a]=d.pre.split('|');saveTh({bg:b,acc:a,ink:null,mut:null});renderBrand();return}
  if(d.thrst!==undefined){delete THM[ven];LS.set('mr-theme',THM);renderBrand();toast('Back to the standard colours');return}
  if(d.hd){const S=sv(),i=+d.hd;S.hours[i]=d.o==='1'?(S.hours[i]||['10:00','22:00']):null;saveS();renderSched();return}
  if(d.hcopy!==undefined){const S=sv();S.hours=S.hours.map(()=>S.hours[0]?[...S.hours[0]]:null);saveS();renderSched();return}
@@ -619,8 +631,8 @@ addEventListener('resize',()=>{if(CJ)placeFrame()});
 $('#main').addEventListener('input',e=>{if(e.target.id==='srch'){q=e.target.value;renderMenu()}});
 $('#main').addEventListener('input',e=>{if(e.target.id!=='rvu')return;const v=e.target.value.trim(),ok=/^https?:\/\/\S+\.\S+/.test(v);clearTimeout(dt.rv);dt.rv=setTimeout(()=>{if(v&&!ok){$('#rvs').textContent='This doesn\'t look like a web link yet. It should start with https://';return}if(v)REV[ven]={url:v};else delete REV[ven];LS.set('mr-reviews',REV);const t=$('#rvt');t.href=ok?v:'#';t.style.opacity=ok?'':'.4';t.style.pointerEvents=ok?'':'none';$('#rvs').textContent=v?'Saved · guests go here':'Not set: guests get a Google Maps search for your name instead.';if(v)toast('Saved · live in the guest menu')},500)});
 $('#main').addEventListener('input',e=>{const d=e.target.dataset;if(view!=='brand')return;
- if(d.thc){saveTh({[d.thc]:e.target.value},false);const x=$(`[data-thx=${d.thc}]`);x.value=e.target.value.toUpperCase();x.classList.remove('bad');$('#thck').innerHTML=thCheck();clearTimeout(dt.th);dt.th=setTimeout(()=>toast('Saved · live in the guest menu'),600);return}
- if(d.thx){const v=e.target.value.trim(),c=hx(v);e.target.classList.toggle('bad',!c&&v.replace('#','').length>=6);if(!c)return;const h='#'+v.replace('#','').toUpperCase().padStart(6,'0');const full=h.length===4?'#'+h.slice(1).split('').map(x=>x+x).join(''):h;saveTh({[d.thx]:full},false);$(`[data-thc=${d.thx}]`).value=full;$('#thck').innerHTML=thCheck();clearTimeout(dt.th);dt.th=setTimeout(()=>toast('Saved · live in the guest menu'),600);}});
+ if(d.thc){saveTh({[d.thc]:e.target.value},false);const x=$(`[data-thx=${d.thc}]`);x.value=e.target.value.toUpperCase();x.classList.remove('bad');syncAuto();$('#thck').innerHTML=thCheck();clearTimeout(dt.th);dt.th=setTimeout(()=>toast('Saved · live in the guest menu'),600);return}
+ if(d.thx){const v=e.target.value.trim(),c=hx(v);e.target.classList.toggle('bad',!c&&v.replace('#','').length>=6);if(!c)return;const h='#'+v.replace('#','').toUpperCase().padStart(6,'0');const full=h.length===4?'#'+h.slice(1).split('').map(x=>x+x).join(''):h;saveTh({[d.thx]:full},false);$(`[data-thc=${d.thx}]`).value=full;syncAuto();$('#thck').innerHTML=thCheck();clearTimeout(dt.th);dt.th=setTimeout(()=>toast('Saved · live in the guest menu'),600);}});
 $('#main').addEventListener('change',e=>{const d=e.target.dataset,v=e.target.value;if(view!=='sched')return;
  if(e.target.id==='simd'||e.target.id==='simm'){if(!$('#simm').value)return;LS.set('mr-simtime',{d:+$('#simd').value,m:hm($('#simm').value)});renderSched();toast('Guest view now shows '+DFULL[+$('#simd').value]+' '+$('#simm').value);return}
  if(!v)return;const S=sv();
