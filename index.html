@@ -73,7 +73,12 @@ code{unicode-bidi:isolate;direction:ltr}[dir=rtl] .fade svg{transform:scaleX(-1)
 .tab{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:6px 12px 12px;color:var(--mut);font-size:13px;line-height:1.15;font-weight:600;letter-spacing:.01em;text-align:center;max-width:140px;text-wrap:balance;scroll-snap-align:start;min-height:54px;position:relative}
 .tab+.tab::before{content:'';position:absolute;left:0;top:14px;bottom:12px;width:1px;background:var(--line)}
 .tab i{position:absolute;left:50%;bottom:0;width:0;height:0;margin-left:-4px;border:4px solid transparent;border-top:0;border-bottom-color:transparent;transition:border-color .2s}
-.tab.on{color:var(--acc);font-weight:700}.tab.on i{border-bottom-color:var(--acc)}
+.tab.on{color:var(--acc);font-weight:700}.tab.on i{border-bottom-color:transparent}
+.bar{position:relative}.tind{position:absolute;left:0;bottom:0;width:0;height:0;border:5px solid transparent;border-top:0;border-bottom-color:var(--acc);border-bottom-width:4px;transition:transform .4s cubic-bezier(.3,.7,.2,1);pointer-events:none}
+.tab.flash{animation:tflash .5s ease-out}@keyframes tflash{0%{text-shadow:0 0 0 transparent}35%{text-shadow:0 0 12px color-mix(in srgb,var(--acc) 85%,transparent)}100%{text-shadow:0 0 0 transparent}}
+.ch h2{opacity:.35;transition:opacity .45s ease-out}.ch>div{position:relative}.ch>div::after{content:'';position:absolute;left:0;bottom:-10px;width:64px;height:1px;background:var(--acc);transform:scaleX(0);transform-origin:left;transition:transform .5s ease-out .05s}
+.ch.lit h2{opacity:1;animation:hglow .6s ease-out}.ch.lit>div::after{transform:scaleX(1)}@keyframes hglow{0%{text-shadow:0 0 0 transparent}40%{text-shadow:0 0 16px color-mix(in srgb,var(--acc) 55%,transparent)}100%{text-shadow:0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.ch h2{opacity:1;animation:none!important}.ch>div::after{transform:scaleX(1);transition:none}.tind{transition:none}.tab.flash{animation:none}}
 .fade{position:absolute;top:0;bottom:0;width:56px;pointer-events:none;display:flex;align-items:center;color:var(--mut);transition:opacity .2s}
 .fade.r{right:0;justify-content:flex-end;padding-right:6px;background:linear-gradient(90deg,transparent,var(--bg) 65%)}
 .fade.l{left:0;padding-left:6px;background:linear-gradient(270deg,transparent,var(--bg) 65%);opacity:0}
@@ -388,11 +393,13 @@ bar.addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;c
 let vo,so;
 const addBtn=id=>byId[id].st==='out'?'<span class="add so">Sold<br>out</span>':unavail(id)?`<span class="add so">${unavail(id)[0]}<br>${unavail(id)[1]}</span>`:`<button class="add" data-add="${id}" aria-label="Add to my plate">${ic('plate')}Add</button>`;
 /* category tabs: two-word names stack; shrink each tab to its widest line */
-const fitTabs=()=>{const cv=fitTabs.c||(fitTabs.c=document.createElement('canvas').getContext('2d'));document.querySelectorAll('.tab').forEach(t=>{const n=t.firstChild;if(!n||n.nodeType!==3)return;t.style.width='';t.style.maxWidth='';const tx=n.nodeValue.trim();if(!tx.includes(' '))return;const cs=getComputedStyle(t);cv.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;const W=cv.measureText(tx).width,L=Math.max(...tx.split(' ').map(x=>cv.measureText(x).width));t.style.maxWidth=Math.ceil(Math.max(L,W*.55)+25)+'px';const r=document.createRange();r.selectNodeContents(n);let w=0;for(const q of r.getClientRects())w=Math.max(w,q.width);if(w)t.style.width=Math.ceil(w+24)+'px';});};
+const fitTabs=()=>{const cv=fitTabs.c||(fitTabs.c=document.createElement('canvas').getContext('2d'));document.querySelectorAll('.tab').forEach(t=>{const n=t.firstChild;if(!n||n.nodeType!==3)return;t.style.width='';t.style.maxWidth='';const tx=n.nodeValue.trim();if(!tx.includes(' '))return;const cs=getComputedStyle(t);cv.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;const W=cv.measureText(tx).width,L=Math.max(...tx.split(' ').map(x=>cv.measureText(x).width));t.style.maxWidth=Math.ceil(Math.max(L,W*.55)+25)+'px';const r=document.createRange();r.selectNodeContents(n);let w=0;for(const q of r.getClientRects())w=Math.max(w,q.width);if(w)t.style.width=Math.ceil(w+24)+'px';});moveInd(true);};
 addEventListener('load',()=>{const b=document.querySelector('.tab')&&document.querySelector('.tab').parentNode;if(b)new MutationObserver(()=>requestAnimationFrame(fitTabs)).observe(b,{subtree:true,characterData:true});fitTabs();});
 /* categories per venue: order, names, extra ones (set in the panel, key mr-cats) */
 const XC0=['cocktails','wine','beer','spirits','soft','coffee'];
 const catList=v=>{const s=(LS.get('mr-cats',{})||{})[v];return Array.isArray(s)&&s.length?s:CATS.map(([k,l])=>[k,l,XC0.includes(k)?1:0]);};
+let ho=null;
+const moveInd=(now)=>{const b=document.getElementById('bar'),t=b&&b.querySelector('.tab.on'),i=b&&b.querySelector('.tind');if(!t||!i)return;if(now)i.style.transition='none';i.style.transform=`translateX(${t.offsetLeft+t.offsetWidth/2-5}px)`;if(now){void i.offsetWidth;i.style.transition='';}};
 const render=(key,keep)=>{const v=V[key];applyTheme(key);ALL=v.items.filter(x=>x.st!=='hide'&&fits(x));cur=key;
  const dn=v.items.filter(x=>!x.drink&&x.st!=='hide'),dk=ALL.filter(x=>!x.drink).length;
  $('#dbar').innerHTML=diet.length?`<div class="dbar"><span>${diet.map(k=>DIET.find(d=>d[0]===k)[1]).join(', ')} · ${dk} of ${dn.length} dishes fit</span><button id="dclr2">Clear</button></div>`:'';
@@ -404,7 +411,7 @@ const render=(key,keep)=>{const v=V[key];applyTheme(key);ALL=v.items.filter(x=>x
  const tg=m=>({k:'m-'+m.id,l:m.name,m,on:mActive(m,T0),items:ALL.filter(x=>inTm(x.id)===m)}),cg=([k,l])=>({k,l,items:ALL.filter(x=>x.cat===k&&!inTm(x.id))});
  const top=m=>m.first&&mActive(m,T0),CL=catList(key);const cats=[...TM.filter(top).map(tg),...CL.filter(c=>!c[2]).map(cg),...TM.filter(m=>!top(m)).map(tg),...CL.filter(c=>c[2]).map(cg)].filter(g=>g.items.length);
  renderHours();
- bar.innerHTML=cats.map((g,i)=>`<button class="tab${i?'':' on'}" data-c="${g.k}">${g.l}<i></i></button>`).join('');requestAnimationFrame(fitTabs);bar.scrollLeft=0;
+ bar.innerHTML=cats.map((g,i)=>`<button class="tab${i?'':' on'}" data-c="${g.k}">${g.l}<i></i></button>`).join('');bar.insertAdjacentHTML('beforeend','<span class="tind"></span>');requestAnimationFrame(()=>{fitTabs();moveInd(true);});bar.scrollLeft=0;
  if(vo)vo.disconnect();if(so)so.disconnect();
 $('#feed').innerHTML=cats.map(g=>{const k=g.k,l=g.l,items=g.items;
  let ps;const body=items.map(x=>x.drink?(x.sub&&x.sub!==ps?`<div class="dsub">${ps=x.sub}</div>`:'')+`<div class="drink"><div class="t"><b>${x.name}</b><small>${x.w} · <span style="color:var(--acc);font-weight:700">${x.pt||fm(x.price)}</span></small></div>${addBtn(x.id)}</div>`:
@@ -418,8 +425,9 @@ vo=new IntersectionObserver(es=>es.forEach(en=>{const m=en.target,v=m.querySelec
  else if(v.src)v.pause();}),{threshold:[0,.5,.8]});
 document.querySelectorAll('.media').forEach(m=>vo.observe(m));
 // scroll spy
-so=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const k=en.target.id.slice(2);document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.c===k));const t=bar.querySelector(`[data-c="${k}"]`);bar.scrollTo({left:t.offsetLeft-60,behavior:'smooth'});}}),{rootMargin:'-45% 0px -50% 0px'});
+so=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const k=en.target.id.slice(2);const t=bar.querySelector(`[data-c="${k}"]`),pv=bar.querySelector('.tab.on');document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));if(t&&pv&&pv!==t){t.classList.remove('flash');void t.offsetWidth;t.classList.add('flash');}moveInd();bar.scrollTo({left:t.offsetLeft-60,behavior:'smooth'});}}),{rootMargin:'-45% 0px -50% 0px'});
 document.querySelectorAll('.sec').forEach(s=>so.observe(s));
+ if(ho)ho.disconnect();ho=new IntersectionObserver(es=>es.forEach(en=>{const c=en.target;if(en.isIntersecting)c.classList.add('lit');else if(en.boundingClientRect.top>0)c.classList.remove('lit');}),{threshold:.6});document.querySelectorAll('.ch').forEach(c=>ho.observe(c));
  fades();window.scrollTo(0,keep||0);
 };
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
