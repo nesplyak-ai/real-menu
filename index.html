@@ -67,7 +67,8 @@ code{unicode-bidi:isolate;direction:ltr}[dir=rtl] .fade svg{transform:scaleX(-1)
 .barw{position:relative}
 .bar{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding:0 40px 0 8px;scroll-padding:0 40px 0 8px;scroll-snap-type:x proximity}
 .bar::-webkit-scrollbar{display:none}
-.tab{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;padding:12px 12px 0;color:var(--mut);font-size:14px;font-weight:600;letter-spacing:.01em;scroll-snap-align:start;min-height:48px}
+.tab{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;padding:10px 12px 0;color:var(--mut);font-size:13px;line-height:1.15;font-weight:600;letter-spacing:.01em;text-align:center;max-width:140px;text-wrap:balance;scroll-snap-align:start;min-height:54px;position:relative}
+.tab+.tab::before{content:'';position:absolute;left:0;top:14px;bottom:12px;width:1px;background:var(--line)}
 .tab i{display:block;width:20px;height:2px;border-radius:1px;margin-top:2px}
 .tab.on{color:var(--acc);font-weight:700}.tab.on i{background:var(--acc)}
 .fade{position:absolute;top:0;bottom:0;width:56px;pointer-events:none;display:flex;align-items:center;color:var(--mut);transition:opacity .2s}
@@ -383,6 +384,9 @@ bar.addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;c
 // feed
 let vo,so;
 const addBtn=id=>byId[id].st==='out'?'<span class="add so">Sold<br>out</span>':unavail(id)?`<span class="add so">${unavail(id)[0]}<br>${unavail(id)[1]}</span>`:`<button class="add" data-add="${id}" aria-label="Add to my plate">${ic('plate')}Add</button>`;
+/* category tabs: two-word names stack; shrink each tab to its widest line */
+const fitTabs=()=>{const cv=fitTabs.c||(fitTabs.c=document.createElement('canvas').getContext('2d'));document.querySelectorAll('.tab').forEach(t=>{const n=t.firstChild;if(!n||n.nodeType!==3)return;t.style.width='';t.style.maxWidth='';const tx=n.nodeValue.trim();if(!tx.includes(' '))return;const cs=getComputedStyle(t);cv.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;const W=cv.measureText(tx).width,L=Math.max(...tx.split(' ').map(x=>cv.measureText(x).width));t.style.maxWidth=Math.ceil(Math.max(L,W*.55)+25)+'px';const r=document.createRange();r.selectNodeContents(n);let w=0;for(const q of r.getClientRects())w=Math.max(w,q.width);if(w)t.style.width=Math.ceil(w+24)+'px';});};
+addEventListener('load',()=>{const b=document.querySelector('.tab')&&document.querySelector('.tab').parentNode;if(b)new MutationObserver(()=>requestAnimationFrame(fitTabs)).observe(b,{subtree:true,characterData:true});fitTabs();});
 const render=(key,keep)=>{const v=V[key];applyTheme(key);ALL=v.items.filter(x=>x.st!=='hide'&&fits(x));cur=key;
  const dn=v.items.filter(x=>!x.drink&&x.st!=='hide'),dk=ALL.filter(x=>!x.drink).length;
  $('#dbar').innerHTML=diet.length?`<div class="dbar"><span>${diet.map(k=>DIET.find(d=>d[0]===k)[1]).join(', ')} · ${dk} of ${dn.length} dishes fit</span><button id="dclr2">Clear</button></div>`:'';
@@ -394,7 +398,7 @@ const render=(key,keep)=>{const v=V[key];applyTheme(key);ALL=v.items.filter(x=>x
  const tg=m=>({k:'m-'+m.id,l:m.name,m,on:mActive(m,T0),items:ALL.filter(x=>inTm(x.id)===m)}),cg=([k,l])=>({k,l,items:ALL.filter(x=>x.cat===k&&!inTm(x.id))});
  const cats=[...TM.filter(m=>mActive(m,T0)).map(tg),...CATS.filter(([k])=>!XC.includes(k)).map(cg),...TM.filter(m=>!mActive(m,T0)).map(tg),...CATS.filter(([k])=>XC.includes(k)).map(cg)].filter(g=>g.items.length);
  renderHours();
- bar.innerHTML=cats.map((g,i)=>`<button class="tab${i?'':' on'}" data-c="${g.k}">${g.l}<i></i></button>`).join('');bar.scrollLeft=0;
+ bar.innerHTML=cats.map((g,i)=>`<button class="tab${i?'':' on'}" data-c="${g.k}">${g.l}<i></i></button>`).join('');requestAnimationFrame(fitTabs);bar.scrollLeft=0;
  if(vo)vo.disconnect();if(so)so.disconnect();
 $('#feed').innerHTML=cats.map(g=>{const k=g.k,l=g.l,items=g.items;
  let ps;const body=items.map(x=>x.drink?(x.sub&&x.sub!==ps?`<div class="dsub">${ps=x.sub}</div>`:'')+`<div class="drink"><div class="t"><b>${x.name}</b><small>${x.w} · <span style="color:var(--acc);font-weight:700">${x.pt||fm(x.price)}</span></small></div>${addBtn(x.id)}</div>`:
