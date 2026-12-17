@@ -346,11 +346,13 @@ const toHx=c=>'#'+c.map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).
 const mix=(a,b,t)=>toHx(a.map((v,i)=>v+(b[i]-v)*t));
 const lum=c=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);};return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2]);};
 const TV=['--tex','--tex2','--bg','--bg2','--card','--line','--ink','--mut','--acc','--brass','--on-acc'];
-const applyTheme=v=>{const T=(LS.get('mr-theme',{})||{})[v],r=document.documentElement.style;TV.forEach(k=>r.removeProperty(k));r.removeProperty('color-scheme');document.documentElement.classList.remove('lt');
+const setBar=c=>{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=c;document.documentElement.style.backgroundColor=c;};
+const barOf=v=>{const T=(LS.get('mr-theme',{})||{})[v];return T&&hx(T.bg)?toHx(hx(T.bg)):'#0b0b0b';};
+const applyTheme=v=>{setBar(barOf(v));const T=(LS.get('mr-theme',{})||{})[v],r=document.documentElement.style;TV.forEach(k=>r.removeProperty(k));r.removeProperty('color-scheme');document.documentElement.classList.remove('lt');
  if(!T)return;const b=hx(T.bg),a=hx(T.acc),W=[255,255,255],K=[0,0,0];
  if(b){const lt=lum(b)>.4;r.setProperty('--tex','linear-gradient(transparent,transparent)');r.setProperty('--tex2','linear-gradient(transparent,transparent)');r.setProperty('--bg',toHx(b));r.setProperty('--bg2',lt?mix(b,K,.04):mix(b,K,.45));r.setProperty('--card',lt?mix(b,K,.045):mix(b,W,.05));r.setProperty('--line',lt?mix(b,K,.14):mix(b,W,.13));
   r.setProperty('--ink',hx(T.ink)?toHx(hx(T.ink)):lt?'#1c1915':'#f2ede4');r.setProperty('--mut',hx(T.mut)?toHx(hx(T.mut)):lt?'#6f6a62':'#8c8c8c');r.setProperty('color-scheme',lt?'light':'dark');document.documentElement.classList.toggle('lt',lt);
-  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=toHx(b);}
+  }
  if(a){r.setProperty('--acc',toHx(a));r.setProperty('--brass',`linear-gradient(135deg,${mix(a,W,.45)},${toHx(a)} 35%,${mix(a,W,.25)} 60%,${mix(a,K,.35)})`);r.setProperty('--on-acc',lum(a)>.3?'#1a1208':'#ffffff');}};
 /* ---- menu schedules & opening hours (set in the control panel, key mr-sched) ---- */
 const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],ALLD=[0,1,2,3,4,5,6];
@@ -592,12 +594,12 @@ window.mrSplash=(force)=>{const v=cur,c=splCfg(v);let seen=false;try{seen=sessio
  const photo=c.mode==='photo',light=!photo&&lum(hx(bg))>.4,lg=c.logo==='auto'?(photo?'white':light?'black':'orig'):c.logo;
  const el=document.createElement('div');el.id='splash';el.setAttribute('aria-hidden','true');
  el.innerHTML=`<div class="sp-bg" style="background-color:${bg}"></div>${photo?`<div class="sp-dim" style="opacity:${Math.max(0,Math.min(90,+c.dim||0))/100}"></div>`:''}<div class="sp-logo brand lg-${lg}">${V[v].brand}</div><div class="sp-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></div>`;
- el.style.color=light?'#1c1915':'#f2ede4';const R=document.documentElement,H=innerHeight;R.style.setProperty('--sph',H+'px');try{history.scrollRestoration='manual'}catch(e){}document.body.prepend(el);scrollTo(0,0);window.__spl=1;
+ el.style.color=light?'#1c1915':'#f2ede4';const R=document.documentElement,H=innerHeight;R.style.setProperty('--sph',H+'px');try{history.scrollRestoration='manual'}catch(e){}document.body.prepend(el);scrollTo(0,0);window.__spl=1;setBar(photo?'#000000':bg);
  if(photo){const setP=u=>{const b=el.querySelector('.sp-bg');const im=new Image();im.onload=()=>{b.style.backgroundImage=`url(${u})`;b.classList.add('in')};im.src=u};
   if(c.own)IDB.get('splash-'+v+'.jpg').then(b=>b&&setP(URL.createObjectURL(b))).catch(()=>{});else if(c.src)setP(c.src);}
  let calm=false;try{calm=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
  return new Promise(res=>{let done=false,tm,raf,auto=false;
-  const fin=()=>{if(done)return;done=true;clearTimeout(tm);cancelAnimationFrame(raf);removeEventListener('scroll',onS);const y=Math.max(0,scrollY-el.offsetHeight);el.remove();scrollTo(0,y);window.__spl=0;res();};
+  const fin=()=>{if(done)return;done=true;clearTimeout(tm);cancelAnimationFrame(raf);removeEventListener('scroll',onS);const y=Math.max(0,scrollY-el.offsetHeight);el.remove();scrollTo(0,y);window.__spl=0;setBar(barOf(cur));res();};
   const onS=()=>{if(scrollY>=el.offsetHeight-1)fin();};addEventListener('scroll',onS,{passive:true});
   const go=()=>{if(done||auto)return;auto=true;clearTimeout(tm);if(calm){el.classList.add('fade');setTimeout(()=>{scrollTo(0,el.offsetHeight);fin()},400);return}
    const from=scrollY,to=el.offsetHeight,t0=performance.now(),ms=1000;const f=now=>{if(done)return;const k=Math.min(1,(now-t0)/ms),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;scrollTo(0,from+(to-from)*e);if(k<1)raf=requestAnimationFrame(f);else fin();};raf=requestAnimationFrame(f);};
