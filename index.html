@@ -357,7 +357,7 @@ const applyTheme=v=>{setBar(barOf(v));const T=(LS.get('mr-theme',{})||{})[v],r=d
  if(a){r.setProperty('--acc',toHx(a));r.setProperty('--brass',toHx(a));r.setProperty('--on-acc',lum(a)>.3?'#1a1208':'#ffffff');}};
 /* ---- menu schedules & opening hours (set in the control panel, key mr-sched) ---- */
 const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],ALLD=[0,1,2,3,4,5,6];
-const SCHED0={rox:{hours:[['08:00','23:00'],['08:00','23:00'],['08:00','23:00'],['08:00','23:00'],['08:00','00:00'],['09:00','00:00'],['09:00','23:00']],menus:[{id:'bf',name:'Breakfast',from:'08:00',to:'11:30',days:ALLD,items:['r03','r04','r19'],on:1}]},
+const SCHED0={rox:{hours:[['08:00','23:00'],['08:00','23:00'],['08:00','23:00'],['08:00','23:00'],['08:00','00:00'],['09:00','00:00'],['09:00','23:00']],menus:[]},
  batoni:{hours:[null,['09:00','23:00'],['09:00','23:00'],['09:00','23:00'],['09:00','00:00'],['10:00','00:00'],['10:00','22:00']],menus:[{id:'bf',name:'Breakfast',from:'09:00',to:'12:00',days:ALLD,items:['d01','d00','d12'],on:1}]}};
 const sched=v=>{const s=LS.get('mr-sched',{});return s[v]||SCHED0[v]||{hours:[],menus:[]};};
 const hm=s=>{const p=String(s||'0:0').split(':');return (+p[0])*60+(+p[1]||0);};
