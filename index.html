@@ -387,6 +387,9 @@ const addBtn=id=>byId[id].st==='out'?'<span class="add so">Sold<br>out</span>':u
 /* category tabs: two-word names stack; shrink each tab to its widest line */
 const fitTabs=()=>{const cv=fitTabs.c||(fitTabs.c=document.createElement('canvas').getContext('2d'));document.querySelectorAll('.tab').forEach(t=>{const n=t.firstChild;if(!n||n.nodeType!==3)return;t.style.width='';t.style.maxWidth='';const tx=n.nodeValue.trim();if(!tx.includes(' '))return;const cs=getComputedStyle(t);cv.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;const W=cv.measureText(tx).width,L=Math.max(...tx.split(' ').map(x=>cv.measureText(x).width));t.style.maxWidth=Math.ceil(Math.max(L,W*.55)+25)+'px';const r=document.createRange();r.selectNodeContents(n);let w=0;for(const q of r.getClientRects())w=Math.max(w,q.width);if(w)t.style.width=Math.ceil(w+24)+'px';});};
 addEventListener('load',()=>{const b=document.querySelector('.tab')&&document.querySelector('.tab').parentNode;if(b)new MutationObserver(()=>requestAnimationFrame(fitTabs)).observe(b,{subtree:true,characterData:true});fitTabs();});
+/* categories per venue: order, names, extra ones (set in the panel, key mr-cats) */
+const XC0=['cocktails','wine','beer','spirits','soft','coffee'];
+const catList=v=>{const s=(LS.get('mr-cats',{})||{})[v];return Array.isArray(s)&&s.length?s:CATS.map(([k,l])=>[k,l,XC0.includes(k)?1:0]);};
 const render=(key,keep)=>{const v=V[key];applyTheme(key);ALL=v.items.filter(x=>x.st!=='hide'&&fits(x));cur=key;
  const dn=v.items.filter(x=>!x.drink&&x.st!=='hide'),dk=ALL.filter(x=>!x.drink).length;
  $('#dbar').innerHTML=diet.length?`<div class="dbar"><span>${diet.map(k=>DIET.find(d=>d[0]===k)[1]).join(', ')} · ${dk} of ${dn.length} dishes fit</span><button id="dclr2">Clear</button></div>`:'';
@@ -396,7 +399,7 @@ const render=(key,keep)=>{const v=V[key];applyTheme(key);ALL=v.items.filter(x=>x
  const opn=isOpen(key,T0),no=opn?null:nextOpen(key,T0);
  $('#hbar').innerHTML=opn?'':`<div class="dbar"><span>Closed now${no?' · opens '+whenTxt(no):''}</span></div>`;
  const tg=m=>({k:'m-'+m.id,l:m.name,m,on:mActive(m,T0),items:ALL.filter(x=>inTm(x.id)===m)}),cg=([k,l])=>({k,l,items:ALL.filter(x=>x.cat===k&&!inTm(x.id))});
- const top=m=>m.first&&mActive(m,T0);const cats=[...TM.filter(top).map(tg),...CATS.filter(([k])=>!XC.includes(k)).map(cg),...TM.filter(m=>!top(m)).map(tg),...CATS.filter(([k])=>XC.includes(k)).map(cg)].filter(g=>g.items.length);
+ const top=m=>m.first&&mActive(m,T0),CL=catList(key);const cats=[...TM.filter(top).map(tg),...CL.filter(c=>!c[2]).map(cg),...TM.filter(m=>!top(m)).map(tg),...CL.filter(c=>c[2]).map(cg)].filter(g=>g.items.length);
  renderHours();
  bar.innerHTML=cats.map((g,i)=>`<button class="tab${i?'':' on'}" data-c="${g.k}">${g.l}<i></i></button>`).join('');requestAnimationFrame(fitTabs);bar.scrollLeft=0;
  if(vo)vo.disconnect();if(so)so.disconnect();
@@ -574,7 +577,7 @@ const setHash=()=>history.replaceState(null,'','#'+cur+(mode==='qr'?'-qr':'')+(T
 const setTbl=()=>{$('#tbl').textContent=TBL;document.querySelectorAll('.panel .sub').forEach(s=>{s.textContent=s.textContent.replace(/(Table|Стіл|Stolik|Tisch) \d+/,(m,w)=>w+' '+TBL);});};
 addEventListener('hashchange',()=>{const k=(location.hash.includes('batoni')?'batoni':'rox');TBL=(location.hash.match(/-(\d+)$/)||[])[1]||'12';setTbl();if(location.hash.includes('qr')!==(mode==='qr'))setMode(location.hash.includes('qr')?'qr':'search');if(k!==cur){plate.clear();sync();render(k);}});
 addEventListener('storage',e=>{
- if(e.key==='mr-sched'||e.key==='mr-simtime'||e.key==='mr-theme'){render(cur,scrollY);sync();}
+ if(e.key==='mr-sched'||e.key==='mr-simtime'||e.key==='mr-theme'||e.key==='mr-cats'){render(cur,scrollY);sync();}
  if(e.key==='mr-ov'){applyOv();loadMedia().then(()=>{render(cur,scrollY);sync();});}
  if((e.key==='mr-pays'||e.key==='mr-orders')&&B&&!B.done&&$('#bill').classList.contains('show'))renderBill();
  if(e.key==='mr-add'){loadAdded();loadMedia().then(()=>{render(cur,scrollY);sync();});}

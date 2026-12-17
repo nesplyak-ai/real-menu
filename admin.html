@@ -167,6 +167,7 @@ textarea.in{height:auto;padding:10px 12px;min-height:84px;resize:vertical}
 .pre span{display:block;padding:8px 10px;font-size:12px;font-weight:700}
 .spv{position:relative;overflow:hidden;background:#000 center/cover}.spv i{position:absolute;inset:0;background:linear-gradient(180deg,#000,rgba(0,0,0,.75) 45%,#000)}
 .tmb{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 14px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:13px;color:var(--mut)}.tmb b{color:var(--ink);font-weight:700}.tmb .go{margin-left:auto;min-height:34px}
+.catr{display:grid;grid-template-columns:minmax(0,1fr) 34px 40px 40px 40px;align-items:center;gap:6px;margin-top:6px}.catr .ib{width:40px;height:40px}.catr .ib:disabled{opacity:.25}.catr small{color:var(--mut);text-align:center;font-size:12px}
 .aut{display:inline-block;margin-left:4px;padding:2px 8px;min-height:24px;border:1px solid var(--line);border-radius:6px;font-size:11px;font-weight:700;color:var(--mut)}.aut.on{color:var(--acc);border-color:var(--acc)}
 .warnb{border:1px solid var(--hot);color:#f3b3ad;border-radius:10px;padding:10px 12px;font-size:13px;margin-top:12px}.okb{color:#7ccf8a;font-size:13px;font-weight:700;margin-top:12px}
 @media(max-width:600px){.crow{grid-template-columns:1fr auto}.crow .in{grid-column:1/3;width:100%}.crow small{grid-column:1/3}}
@@ -281,6 +282,8 @@ const U={
 'Logo colour':'Колір логотипа','Auto':'Авто','Original':'Оригінал','White':'Білий','Black':'Чорний','Auto makes the logo white on a photo and dark on a light colour. If your logo only works on white, pick Colour with a white background.':'«Авто» робить логотип білим на фото і темним на світлому кольорі. Якщо ваш логотип добре виглядає лише на білому, виберіть «Колір» із білим фоном.','Show on the phone':'Показати на телефоні',
 'Menus by time:':'Меню за часом:','Edit or delete':'Змінити або видалити','off':'вимк.',
 'After the dishes':'Після страв','First while served':'Першим, поки подається','Where it shows in the guest menu':'Де показувати в меню для гостей','Edit times':'Змінити час','No dishes yet. Add them in Hours & menus.':'Страв ще немає. Додайте їх у «Години та меню».',
+'Categories':'Категорії','Category name':'Назва категорії','Move up':'Вище','Move down':'Нижче','Delete category':'Видалити категорію','Dishes':'Страви','Drinks':'Напої','+ Dish category':'+ Категорія страв','+ Drink category':'+ Категорія напоїв','Back to standard categories':'Повернути стандартні категорії','Back to the standard categories':'Повернуто стандартні категорії','Category deleted':'Категорію видалено',
+"Rename, reorder or add categories, for example a kids' menu. The guest menu shows them in this order. A category can be deleted once it has no dishes: move them to another category in each dish's card.":'Перейменовуйте, змінюйте порядок або додавайте категорії, наприклад дитяче меню. Меню для гостей показує їх саме в цьому порядку. Категорію можна видалити, коли в ній немає страв: перенесіть їх в іншу категорію в картці кожної страви.',
 'Apple Pay':'Apple Pay','Card':'Картка',
 'Champagne':'Шампанське','Sparkling wine':'Ігристе вино','White wine':'Біле вино','Orange wine':'Оранжеве вино','Rosé wine':'Рожеве вино','Red wine':'Червоне вино','Whisky':'Віскі','Rum':'Ром','Vodka':'Горілка','Tequila':'Текіла','Gin':'Джин','Brandy & cognac':'Бренді та коньяк','Liqueurs':'Лікери','Bitters & vermouth':'Біттери та вермут','dry':'сухе','semi-dry':'напівсухе','semi-sweet':'напівсолодке','Italy':'Італія','France':'Франція','Spain':'Іспанія','Germany':'Німеччина','Chile':'Чилі','Georgia':'Грузія','Ukraine':'Україна','New Zealand':'Нова Зеландія'
 };
@@ -365,6 +368,17 @@ const loadThumb=async id=>{for(const k of [id,id+'.p0',id+'.p1',id+'.p2',id+'.p3
 const slidesOf=id=>{const x=item(id),u=[];for(let i=0;i<(x&&x.slides||0);i++)if(AM[id+'.p'+i])u.push(AM[id+'.p'+i]);return u.length>1?u:x&&!x.hasVid&&x.sl?x.sl:null};
 const thumb=id=>AM[id]||(isAdded(id)?'':`v/${id}.jpg`);
 const DCAT=['cold','hot','salads','soups','mains','grill','desserts'],XCAT=['cocktails','wine','beer','spirits','soft','coffee'];
+// categories per venue (guest menu reads mr-cats): [key, name, isDrink]
+let CATM=LS.get('mr-cats',{})||{};
+const catList=v=>{v=v||ven;const s=CATM[v];return Array.isArray(s)&&s.length?s:D.CATS.map(([k,l])=>[k,l,XCAT.includes(k)?1:0])};
+const saveCats=(l,msg)=>{CATM[ven]=l;LS.set('mr-cats',CATM);if(msg!==false)toast(msg||'Saved · live in the guest menu')};
+const catsDrawer=()=>{editId=null;const L=catList(),all=[...D.V[ven].items.filter(x=>!x.added).map(x=>item(x.id)),...added.filter(a=>a.venue===ven).map(a=>item(a.id))].filter(Boolean),n=k=>all.filter(x=>x.cat===k).length;
+ const rows=(dr)=>L.map((c,i)=>[c,i]).filter(([c])=>!!c[2]===dr).map(([c,i],j,arr)=>`<div class="catr"><input class="in" data-catn="${i}" value="${esc(c[1])}" aria-label="Category name"><small>${n(c[0])}</small><button class="ib" data-catmv="${i}:-1" aria-label="Move up"${j?'':' disabled'}>↑</button><button class="ib" data-catmv="${i}:1" aria-label="Move down"${j<arr.length-1?'':' disabled'}>↓</button><button class="ib" data-catdel="${i}" aria-label="Delete category"${n(c[0])?' disabled':''}>${svg('x')}</button></div>`).join('');
+ $('#dwb').innerHTML=`<div class="dh"><div><small>${VEN[ven].name}</small><h2>Categories</h2></div><button class="ib" data-close aria-label="Close">${svg('x')}</button></div>
+ <p class="note" style="margin:0">Rename, reorder or add categories, for example a kids' menu. The guest menu shows them in this order. A category can be deleted once it has no dishes: move them to another category in each dish's card.</p>
+ <h3 class="note" style="margin:18px 0 6px;font-weight:800">Dishes</h3>${rows(false)}<button class="go g2" data-catadd="0" style="margin-top:8px">+ Dish category</button>
+ <h3 class="note" style="margin:22px 0 6px;font-weight:800">Drinks</h3>${rows(true)}<button class="go g2" data-catadd="1" style="margin-top:8px">+ Drink category</button>
+ <div class="dact"><button class="go g2" data-catrst>Back to standard categories</button><button class="go" data-close>Done</button></div>`;$('#dw').classList.add('show')};
 const fitJpeg=(el,w0,h0)=>new Promise(res=>{const c=document.createElement('canvas');c.width=540;c.height=720;const g=c.getContext('2d'),r=Math.max(540/w0,720/h0),w=w0*r,h=h0*r;g.drawImage(el,(540-w)/2,(720-h)/2,w,h);c.toBlob(res,'image/jpeg',.82)});
 const upPhoto=async f=>{const u=URL.createObjectURL(f),im=new Image();im.src=u;await im.decode();const b=await fitJpeg(im,im.naturalWidth,im.naturalHeight);URL.revokeObjectURL(u);return b};
 const vidPoster=async f=>{const u=URL.createObjectURL(f),v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=u;
@@ -420,12 +434,12 @@ const rowSt=x=>`<div class="seg">${[['','Available'],['out','Sold out'],['hide',
 const renderMenu=()=>{
  const all=[...D.V[ven].items.filter(x=>!x.added).map(x=>item(x.id)).filter(Boolean),...added.filter(a=>a.venue===ven).map(a=>item(a.id))],XC=['cocktails','wine','beer','spirits','soft','coffee'];
  const sec=x=>{const m=menuFor(x.id);return m?'m-'+m.id:x.cat};const TMS=(sv().menus||[]).map(m=>['m-'+m.id,`${m.name} ${m.from}–${m.to}`]);
- const cats=[...D.CATS.filter(([k])=>!XC.includes(k)),...TMS,...D.CATS.filter(([k])=>XC.includes(k))].filter(([k])=>k.startsWith('m-')||all.some(x=>sec(x)===k));
+ const CL=catList(),cats=[...CL.filter(c=>!c[2]),...TMS,...CL.filter(c=>c[2])].filter(([k])=>k.startsWith('m-')||all.some(x=>sec(x)===k));
  if(cat!=='all'&&!cats.some(([k])=>k===cat))cat='all';
  const ql=q.trim().toLowerCase(),list=all.filter(x=>(cat==='all'||sec(x)===cat)&&(!ql||x.name.toLowerCase().includes(ql)));
  const cnt=(f)=>all.filter(f).length;
  const keep=document.activeElement&&document.activeElement.id==='srch';
- $('#main').innerHTML=`<div class="hd"><div><h1>Menu</h1><p>${cnt(x=>!x.drink)} dishes · ${cnt(x=>x.drink)} drinks · ${cnt(x=>x.st==='out')} sold out · ${cnt(x=>x.st==='hide')} hidden · ${cnt(x=>ov[x.id])} edited · ${cnt(x=>x.added)} added</p></div><div class="ubs"><button class="go" data-new="dish">+ Add dish</button><button class="go g2" data-new="drink">+ Add drink</button></div></div>
+ $('#main').innerHTML=`<div class="hd"><div><h1>Menu</h1><p>${cnt(x=>!x.drink)} dishes · ${cnt(x=>x.drink)} drinks · ${cnt(x=>x.st==='out')} sold out · ${cnt(x=>x.st==='hide')} hidden · ${cnt(x=>ov[x.id])} edited · ${cnt(x=>x.added)} added</p></div><div class="ubs"><button class="go" data-new="dish">+ Add dish</button><button class="go g2" data-new="drink">+ Add drink</button><button class="go g2" data-cats>Categories</button></div></div>
  <div class="tools"><input class="srch" id="srch" type="search" placeholder="Search dishes and drinks" value="${esc(q)}" aria-label="Search"></div>
  <div class="chips">${[['all','All'],...cats].map(([k,l])=>`<button class="chip${k===cat?' on':''}" data-cat="${k}">${l}</button>`).join('')}</div>
  ${cats.filter(([k])=>list.some(x=>sec(x)===k)||(k.startsWith('m-')&&(cat==='all'||cat===k)&&!ql)).map(([k,l])=>`<h2 class="cat">${l}${k.startsWith('m-')?` <button class="go g2" data-view="sched" style="min-height:30px;font:700 12px Manrope,sans-serif;vertical-align:middle;margin-left:8px">Edit times</button>`:''}</h2>${list.some(x=>sec(x)===k)?'':'<p class="note">No dishes yet. Add them in Hours &amp; menus.</p>'}${list.filter(x=>sec(x)===k).map(x=>`<div class="dr ${x.st||''}"><span class="th" style="${x.drink||!thumb(x.id)?'':`background-image:url(${thumb(x.id)})`}">${x.drink?svg('glass'):''}</span><div><b>${esc(x.name)}</b>${x.added?'<span class="ed">Added</span>':ov[x.id]?'<span class="ed">Edited</span>':''}${menuFor(x.id)?`<span class="ed" style="color:var(--ink);opacity:.7">${esc(menuFor(x.id).name)} ${menuFor(x.id).from}–${menuFor(x.id).to}</span>`:''}<small>${esc([x.sub,x.w].filter(Boolean).join(' · '))}${[...(x.tags||[]),...dsum(x)].map(t=>' · '+esc(t)).join('')}</small></div><div class="ctl"><label class="pr">${ven==='rox'?'':'<span>£</span>'}<input inputmode="decimal" value="${esc(x.pt?x.pt.replace(/\s*₴/,''):x.price)}" data-price="${x.id}" aria-label="Price of ${esc(x.name)}">${ven==='rox'?'<span>₴</span>':''}</label>${rowSt(x)}</div><button class="ib" data-edit="${x.id}" aria-label="Edit ${esc(x.name)}">${svg('edit')}</button></div>`).join('')}`).join('')||'<div class="empty">Nothing matches your search.</div>'}`;
@@ -552,7 +566,7 @@ const renderSched=()=>{const S=sv(),t=nowT(),sm=simT(),op=openAt(S,t);
   <div style="margin-top:14px"><button class="go" data-madd>+ Add a menu</button></div></div>`;
 };
 const pickDrawer=mi=>{editId=null;const S=sv(),m=S.menus[mi];const all=[...D.V[ven].items.filter(x=>!x.added).map(x=>item(x.id)),...added.filter(a=>a.venue===ven).map(a=>item(a.id))].filter(x=>x&&x.st!=='hide');
- const groups=D.CATS.filter(([k])=>all.some(x=>x.cat===k));
+ const groups=catList().filter(([k])=>all.some(x=>x.cat===k));
  $('#dwb').innerHTML=`<div class="dh"><div><small>Choose dishes</small><h2>${esc(m.name)} · ${m.from}–${m.to}</h2></div><button class="ib" data-close aria-label="Close">${svg('x')}</button></div>
  <p class="note" style="margin:0">Ticked dishes move into ${esc(m.name)} and show only at its hours. Untick to put a dish back in its usual section.</p>
  <div>${groups.map(([k,l])=>`<h3 class="note" style="margin:16px 0 4px;font-weight:800">${l}</h3>${all.filter(x=>x.cat===k).map(x=>{const o=menuFor(x.id);return `<button class="pick${m.items.includes(x.id)?' on':''}" data-pk="${mi}:${x.id}"><span class="th" style="${!x.drink&&thumb(x.id)?`background-image:url(${thumb(x.id)})`:''}">${x.drink?svg('glass'):''}</span><span><b>${esc(x.name)}</b>${o&&o!==m?`<small>Now in ${esc(o.name)}</small>`:''}</span><span class="bx">✓</span></button>`}).join('')}`).join('')}</div>
@@ -566,11 +580,11 @@ const same=(a,b)=>JSON.stringify(Array.isArray(a)?[...a].sort():a)===JSON.string
 const setOv=(id,patch)=>{const ad=added.find(a=>a.id===id);if(ad){for(const k in patch){if(patch[k]==null)delete ad[k];else ad[k]=patch[k]}LS.set('mr-add',added);if(view==='menu')renderMenu();toast('Saved · live in the guest menu');return}
  const o=D.byId[id],cur={...(ov[id]||{}),...patch};for(const k in cur)if(same(cur[k],o[k])||(cur[k]==null&&o[k]==null))delete cur[k];
  if(Object.keys(cur).length)ov[id]=cur;else delete ov[id];LS.set('mr-ov',ov);if(view==='menu')renderMenu();toast('Saved · live in the guest menu')};
-const drawer=(id,nf)=>{editId=id;const x=item(id),c=D.CATS.find(k=>k[0]===x.cat);const tags=[...new Set([...TAGS,...(x.tags||[])])];
- const cats=D.CATS.filter(k=>(x.drink?XCAT:DCAT).includes(k[0]));
+const drawer=(id,nf)=>{editId=id;const x=item(id),c=catList().find(k=>k[0]===x.cat);const tags=[...new Set([...TAGS,...(x.tags||[])])];
+ const cats=catList().filter(k=>!!k[2]===!!x.drink);
  $('#dwb').innerHTML=`<div class="dh">${x.drink?'':`<span class="dv" style="${thumb(id)?`background-image:url(${thumb(id)})`:''}"></span>`}<div><small>${c?c[1]:''}${x.sub?' · '+esc(x.sub):''}</small><h2 id="dwt">${esc(x.name)}</h2></div><button class="ib" data-close aria-label="Close">${svg('x')}</button></div>
  <label class="fl">Name<input class="in" data-f="name" value="${esc(x.name)}"></label>
- ${x.added?`<div class="fl">Category<div class="tg">${cats.map(([k,l])=>`<button class="${x.cat===k?'on':''}" data-cat2="${k}">${l}</button>`).join('')}</div></div>${x.drink?`<label class="fl">Group within the category (optional)<input class="in" data-f="sub" value="${esc(x.sub||'')}" placeholder="e.g. Red wine"></label>`:''}`:''}
+ ${1?`<div class="fl">Category<div class="tg">${cats.map(([k,l])=>`<button class="${x.cat===k?'on':''}" data-cat2="${k}">${l}</button>`).join('')}</div></div>${x.drink?`<label class="fl">Group within the category (optional)<input class="in" data-f="sub" value="${esc(x.sub||'')}" placeholder="e.g. Red wine"></label>`:''}`:''}
  ${x.drink?'':`<div class="fl">Video and photo<div class="up"><span class="dv" style="position:relative;overflow:hidden;${thumb(id)?`background-image:url(${thumb(id)})`:''}">${slidesOf(id)?kbHTML(slidesOf(id)):''}</span><div class="ubs"><label class="go g2 ub">${x.hasVid?'Replace video':x.added?'Upload video':'Replace video'}<input type="file" accept="video/mp4,video/webm,video/quicktime" data-up="vid" hidden></label><label class="go g2 ub">Upload photos<input type="file" accept="image/*" multiple data-up="img" hidden></label><small>A vertical 3:4 video up to 60 MB, or photos: pick 1 for a cover, or 2 to 4 and they become a moving slideshow with slow zoom. You frame each photo before saving.${x.slides>1?` Now showing a slideshow of ${x.slides} photos.`:x.hasVid?' Now showing your uploaded video.':''}</small></div></div></div>`}
  <div class="two"><label class="fl">Price, ${ven==='rox'?'₴':'£'}<input class="in" data-f="price" inputmode="decimal" value="${x.price}"></label><label class="fl">${x.drink?'Size':'Portion'}<input class="in" data-f="w" value="${esc(x.w)}"></label></div>
  ${x.drink?`<label class="fl">Price as shown, if it has two sizes<input class="in" data-f="pt" value="${esc(x.pt||'')}" placeholder="e.g. 220 / 1100 ₴"></label>`:`
@@ -586,7 +600,7 @@ const drawer=(id,nf)=>{editId=id;const x=item(id),c=D.CATS.find(k=>k[0]===x.cat)
  <p class="note" style="margin:0">${x.added&&x.st==='hide'?'Fill it in, then press Add to menu to show it to guests.':'Changes show in the guest menu as you type.'}</p>
  <div class="dact">${x.added?`<button class="go g2 del" data-del="${id}">Delete</button>`:`<button class="go g2" data-reset="${id}">Reset to original</button>`}${x.added&&x.st==='hide'?`<button class="go" data-pub="${id}">Add to menu</button>`:'<button class="go" data-close>Done</button>'}</div>`;
  $('#dw').classList.add('show');if(!nf)setTimeout(()=>$('#dwb [data-f=name]').focus(),50);};
-$('#dwb').addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;const el=e.target;clearTimeout(dt[f]);dt[f]=setTimeout(()=>{let v=el.value;
+$('#dwb').addEventListener('input',e=>{if(e.target.dataset.catn!==undefined){const i=+e.target.dataset.catn,v=e.target.value.trim();clearTimeout(dt.catn);if(!v)return;dt.catn=setTimeout(()=>{const L=catList().map(c=>[...c]);L[i][1]=v;saveCats(L);if(view==='menu')renderMenu()},400);return}const f=e.target.dataset.f;if(!f)return;const el=e.target;clearTimeout(dt[f]);dt[f]=setTimeout(()=>{let v=el.value;
  if(f==='price'||f==='kcal'){v=parseFloat(v.replace(',','.'));if(isNaN(v)||v<0)return}
  if(f==='name'){if(!v.trim())return;$('#dwt').textContent=v}
  if(f==='pt'&&!v.trim())v=null;setOv(editId,{[f]:v})},350)});
@@ -602,9 +616,14 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-clo
  if(d.dk){t.classList.toggle('on');const on=t.classList.contains('on'),p={[d.dk]:on};if(d.dk==='vegan'&&on)p.veg=true;if(d.dk==='pork'&&on){p.veg=false;p.vegan=false;}const sc=$('#dwb').scrollTop;setOv(editId,p);drawer(editId,1);$('#dwb').scrollTop=sc;return}
  if(d.hot!==undefined){setOv(editId,{hot:+d.hot});t.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t));return}
  if(d.edit){drawer(d.edit);return}
- if(d.new){const dr=d.new==='drink',id='u'+Date.now().toString(36),c=(dr?XCAT:DCAT).includes(cat)?cat:(dr?'soft':'mains');
+ if(d.new){const dr=d.new==='drink',id='u'+Date.now().toString(36),CL=catList(),c=CL.some(k=>k[0]===cat&&!!k[2]===dr)?cat:((CL.find(k=>!!k[2]===dr&&(dr?k[0]==='soft':k[0]==='mains'))||CL.find(k=>!!k[2]===dr)||[dr?'soft':'mains'])[0]);
   const rec={id,venue:ven,cat:c,name:window.ALOC==='uk-UA'?(dr?'Новий напій':'Нова страва'):(dr?'New drink':'New dish'),price:0,w:'',st:'hide',tags:[],al:[],ing:'',kcal:'',veg:false,vegan:false,gf:false,halal:false,pork:false,hot:0};if(dr){rec.drink=1;rec.sub=''}
   added.push(rec);LS.set('mr-add',added);renderMenu();drawer(id);setTimeout(()=>{const n=$('#dwb [data-f=name]');n.select()},60);return}
+ if(d.cats!==undefined){catsDrawer();return}
+ if(d.catmv){const [i,dd]=d.catmv.split(':').map(Number),L=catList().map(c=>[...c]);const dr=L[i][2];let j=i+dd;while(j>=0&&j<L.length&&!!L[j][2]!==!!dr)j+=dd;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];saveCats(L);catsDrawer();if(view==='menu')renderMenu();return}
+ if(d.catdel){const L=catList().map(c=>[...c]);L.splice(+d.catdel,1);saveCats(L,'Category deleted');catsDrawer();if(view==='menu')renderMenu();return}
+ if(d.catadd){const dr=d.catadd==='1',L=catList().map(c=>[...c]),k='c'+Date.now().toString(36);let at=L.length;if(!dr){const f=L.findIndex(c=>c[2]);if(f>=0)at=f}L.splice(at,0,[k,window.ALOC==='uk-UA'?(dr?'Нова категорія напоїв':'Нова категорія'):(dr?'New drinks category':'New category'),dr?1:0]);saveCats(L,false);catsDrawer();setTimeout(()=>{const n=$(`[data-catn="${at}"]`);if(n){n.focus();n.select()}},50);return}
+ if(d.catrst!==undefined){delete CATM[ven];LS.set('mr-cats',CATM);catsDrawer();if(view==='menu')renderMenu();toast('Back to the standard categories');return}
  if(d.cat2){setOv(editId,{cat:d.cat2});t.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t));return}
  if(d.pub){const x=item(d.pub);if(!x.name.trim()||!(x.price>0)){toast('Add a name and a price first');return}setOv(d.pub,{st:null});$('#dw').classList.remove('show');editId=null;toast(x.name+' is now in the menu');return}
  if(d.del){if(!t.classList.contains('warn')){t.classList.add('warn');t.textContent='Tap again to delete';setTimeout(()=>{t.classList.remove('warn');t.textContent='Delete'},3000);return}
