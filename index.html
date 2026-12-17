@@ -414,8 +414,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const renderHours=()=>{const S=sched(cur),h=S.hours||[],t=nowDM();if(!h.length){$('#hrs').innerHTML='';return;}
  $('#hrs').innerHTML=`<h2 class="lh">Opening hours</h2><div class="hrs">${DAYS.map((d,i)=>`<div class="${i===t.d?'on':''}"><span>${d}</span><b>${h[i]?h[i][0]+'–'+h[i][1]:'Closed'}</b></div>`).join('')}${tMenus(cur).map((m,i)=>`<div class="${i?'':'mh'}"><span>${esc(m.name)}</span><b>${m.from}–${m.to}</b></div>`).join('')}</div>`;};
 let lastSig='';setInterval(()=>{const s=schedSig();if(lastSig&&s!==lastSig){render(cur,scrollY);sync();}lastSig=s;},20000);
-let cur='batoni';
-const renderVenues=()=>{$('#vlist').innerHTML=Object.entries(V).map(([k,v])=>`<button class="vr${k===cur?' on':''}" data-venue="${k}"><span class="th" style="background-image:url(${v.thumb})"></span><span class="t"><b>${v.name}</b><small>${v.cuisine} · ${v.items.filter(x=>!x.drink).length} dishes</small></span>${k===cur?`<span class="ck">${ic('check')}</span>`:''}</button>`).join('');};
+let cur='rox';
+const renderVenues=()=>{$('#vlist').innerHTML=Object.entries(V).sort((a,b)=>(b[0]==='rox')-(a[0]==='rox')).map(([k,v])=>`<button class="vr${k===cur?' on':''}" data-venue="${k}"><span class="th" style="background-image:url(${v.thumb})"></span><span class="t"><b>${v.name}</b><small>${v.cuisine} · ${v.items.filter(x=>!x.drink).length} dishes</small></span>${k===cur?`<span class="ck">${ic('check')}</span>`:''}</button>`).join('');};
 $('#menuBtn').addEventListener('click',()=>{renderVenues();open('venues');});
 const renderDiet=()=>{$('#dlist').innerHTML=DIET.map(([k,l,s,i])=>`<button class="dopt${diet.includes(k)?' on':''}" data-dk="${k}" aria-pressed="${diet.includes(k)}"><span class="ico">${ic(i)}</span><span class="t"><b>${l}</b><small>${s}</small></span><span class="bx">${ic('check')}</span></button>`).join('');const n=ALL.filter(x=>!x.drink).length;$('#dshow').textContent=diet.length?`Show ${n} ${n===1?'dish':'dishes'}`:'Show all dishes';};
 const setDiet=d=>{diet=d;try{localStorage.setItem('mr-diet',JSON.stringify(d))}catch(e){}render(cur);sync();renderDiet();};
@@ -566,7 +566,7 @@ addEventListener('scroll',()=>{const y=scrollY,d=y-lastY;if(window.__spl){lastY=
 let mode=location.hash.includes('qr')?'qr':'search';
 const setHash=()=>history.replaceState(null,'','#'+cur+(mode==='qr'?'-qr':'')+(TBL!=='12'?'-'+TBL:''));
 const setTbl=()=>{$('#tbl').textContent=TBL;document.querySelectorAll('.panel .sub').forEach(s=>{s.textContent=s.textContent.replace(/(Table|Стіл|Stolik|Tisch) \d+/,(m,w)=>w+' '+TBL);});};
-addEventListener('hashchange',()=>{const k=location.hash.includes('rox')?'rox':'batoni';TBL=(location.hash.match(/-(\d+)$/)||[])[1]||'12';setTbl();if(location.hash.includes('qr')!==(mode==='qr'))setMode(location.hash.includes('qr')?'qr':'search');if(k!==cur){plate.clear();sync();render(k);}});
+addEventListener('hashchange',()=>{const k=(location.hash.includes('batoni')?'batoni':'rox');TBL=(location.hash.match(/-(\d+)$/)||[])[1]||'12';setTbl();if(location.hash.includes('qr')!==(mode==='qr'))setMode(location.hash.includes('qr')?'qr':'search');if(k!==cur){plate.clear();sync();render(k);}});
 addEventListener('storage',e=>{
  if(e.key==='mr-sched'||e.key==='mr-simtime'||e.key==='mr-theme'){render(cur,scrollY);sync();}
  if(e.key==='mr-ov'){applyOv();loadMedia().then(()=>{render(cur,scrollY);sync();});}
@@ -576,7 +576,7 @@ addEventListener('storage',e=>{
 });
 const setMode=m=>{mode=m;document.body.classList.toggle('qr',m==='qr');document.querySelectorAll('#demoMode button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));setHash();setTh();};
 $('#demoMode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)setMode(b.dataset.m);});
-render(location.hash.includes('rox')?'rox':'batoni');
+render((location.hash.includes('batoni')?'batoni':'rox'));
 setTbl();
 if(mlist().some(a=>a.hasImg||a.hasVid))loadMedia().then(()=>{render(cur,scrollY);sync();});
 setMode(mode);
