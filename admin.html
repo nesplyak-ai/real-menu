@@ -359,6 +359,7 @@ const STAT=[['new','New'],['prep','Preparing'],['ready','Ready'],['served','Serv
 const NEXT={new:['prep','Start'],prep:['ready','Ready'],ready:['served','Served']};
 const IC={edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',glass:'<path d="M8 3h8l-.5 6a3.5 3.5 0 0 1-7 0z"/><path d="M12 12.5V20M8.5 20h7"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
+if(!/batoni/.test(location.search+location.hash))delete VEN.batoni;
 let D=null,ven=LS.get('mr-admin-venue','rox');if(!VEN[ven])ven='rox';
 let view=['live','menu','tables','sched','brand','reviews'].includes(location.hash.slice(1))?location.hash.slice(1):'live';
 let pays=LS.get('mr-pays',[]),ov=LS.get('mr-ov',{}),orders=LS.get('mr-orders',[]),calls=LS.get('mr-calls',[]),tcount=LS.get('mr-tables',{rox:20,batoni:16});
@@ -417,7 +418,7 @@ fr.src='index.html'+pvHash();
 // rendering
 const vOrders=()=>orders.filter(o=>o.venue===ven),vCalls=()=>calls.filter(c=>c.venue===ven);
 const renderNav=()=>{
- $('#ven').innerHTML=Object.entries(VEN).map(([k,v])=>`<button class="${k===ven?'on':''}" data-ven="${k}"><span class="th" style="background-image:url(${v.th})"></span><span><b>${v.name}</b><small>${v.sub}</small></span></button>`).join('');
+ $('#ven').style.display=Object.keys(VEN).length>1?'':'none';$('#ven').innerHTML=Object.entries(VEN).map(([k,v])=>`<button class="${k===ven?'on':''}" data-ven="${k}"><span class="th" style="background-image:url(${v.th})"></span><span><b>${v.name}</b><small>${v.sub}</small></span></button>`).join('');
  const n=vOrders().filter(o=>o.status==='new').length+vCalls().length;$('#bdL').textContent=n||'';
  document.querySelectorAll('.nb').forEach(b=>b.classList.toggle('on',b.dataset.view===view));
  document.body.classList.toggle('pvmode',view==='preview');
