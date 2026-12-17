@@ -76,9 +76,8 @@ code{unicode-bidi:isolate;direction:ltr}[dir=rtl] .fade svg{transform:scaleX(-1)
 .tab.on{color:var(--acc);font-weight:700}.tab.on i{border-bottom-color:transparent}
 .bar{position:relative}.tind{position:absolute;left:0;bottom:0;width:0;height:0;border:5px solid transparent;border-top:0;border-bottom-color:var(--acc);border-bottom-width:4px;transition:transform .4s cubic-bezier(.3,.7,.2,1);pointer-events:none}
 .tab.flash{animation:tflash .5s ease-out}@keyframes tflash{0%{text-shadow:0 0 0 transparent}35%{text-shadow:0 0 12px color-mix(in srgb,var(--acc) 85%,transparent)}100%{text-shadow:0 0 0 transparent}}
-.ch h2{opacity:.35;transition:opacity .45s ease-out}.ch>div{position:relative}.ch>div::after{content:'';position:absolute;left:0;bottom:-10px;width:64px;height:1px;background:var(--acc);transform:scaleX(0);transform-origin:left;transition:transform .5s ease-out .05s}
-.ch.lit h2{opacity:1;animation:hglow .6s ease-out}.ch.lit>div::after{transform:scaleX(1)}@keyframes hglow{0%{text-shadow:0 0 0 transparent}40%{text-shadow:0 0 16px color-mix(in srgb,var(--acc) 55%,transparent)}100%{text-shadow:0 0 0 transparent}}
-@media (prefers-reduced-motion:reduce){.ch h2{opacity:1;animation:none!important}.ch>div::after{transform:scaleX(1);transition:none}.tind{transition:none}.tab.flash{animation:none}}
+.ch h2{opacity:.35;transition:opacity .45s ease-out}.ch.lit h2{opacity:1;animation:hglow 1.4s ease-out}@keyframes hglow{0%{text-shadow:0 0 0 transparent}35%{text-shadow:0 0 22px color-mix(in srgb,var(--acc) 60%,transparent),0 0 6px color-mix(in srgb,var(--acc) 35%,transparent)}100%{text-shadow:0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.ch h2{opacity:1;animation:none!important}.tind{transition:none}.tab.flash{animation:none}}
 .fade{position:absolute;top:0;bottom:0;width:56px;pointer-events:none;display:flex;align-items:center;color:var(--mut);transition:opacity .2s}
 .fade.r{right:0;justify-content:flex-end;padding-right:6px;background:linear-gradient(90deg,transparent,var(--bg) 65%)}
 .fade.l{left:0;padding-left:6px;background:linear-gradient(270deg,transparent,var(--bg) 65%);opacity:0}
