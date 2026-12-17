@@ -357,7 +357,7 @@ const applyTheme=v=>{setBar(barOf(v));const T=(LS.get('mr-theme',{})||{})[v],r=d
  if(a){r.setProperty('--acc',toHx(a));r.setProperty('--brass',toHx(a));r.setProperty('--on-acc',lum(a)>.3?'#1a1208':'#ffffff');}};
 /* ---- menu schedules & opening hours (set in the control panel, key mr-sched) ---- */
 const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],ALLD=[0,1,2,3,4,5,6];
-const SCHED0={rox:{hours:[['08:00','23:00'],['08:00','23:00'],['08:00','23:00'],['08:00','23:00'],['08:00','00:00'],['09:00','00:00'],['09:00','23:00']],menus:[]},
+const SCHED0={rox:{hours:[['08:00','23:00'],['08:00','23:00'],['08:00','23:00'],['08:00','23:00'],['08:00','00:00'],['09:00','00:00'],['09:00','23:00']],menus:[{id:'bf',name:'Breakfast',from:'08:00',to:'11:30',days:ALLD,items:['r03','r04','r19'],on:1}]},
  batoni:{hours:[null,['09:00','23:00'],['09:00','23:00'],['09:00','23:00'],['09:00','00:00'],['10:00','00:00'],['10:00','22:00']],menus:[{id:'bf',name:'Breakfast',from:'09:00',to:'12:00',days:ALLD,items:['d01','d00','d12'],on:1}]}};
 const sched=v=>{const s=LS.get('mr-sched',{});return s[v]||SCHED0[v]||{hours:[],menus:[]};};
 const hm=s=>{const p=String(s||'0:0').split(':');return (+p[0])*60+(+p[1]||0);};
@@ -396,7 +396,7 @@ const render=(key,keep)=>{const v=V[key];applyTheme(key);ALL=v.items.filter(x=>x
  const opn=isOpen(key,T0),no=opn?null:nextOpen(key,T0);
  $('#hbar').innerHTML=opn?'':`<div class="dbar"><span>Closed now${no?' · opens '+whenTxt(no):''}</span></div>`;
  const tg=m=>({k:'m-'+m.id,l:m.name,m,on:mActive(m,T0),items:ALL.filter(x=>inTm(x.id)===m)}),cg=([k,l])=>({k,l,items:ALL.filter(x=>x.cat===k&&!inTm(x.id))});
- const cats=[...TM.filter(m=>mActive(m,T0)).map(tg),...CATS.filter(([k])=>!XC.includes(k)).map(cg),...TM.filter(m=>!mActive(m,T0)).map(tg),...CATS.filter(([k])=>XC.includes(k)).map(cg)].filter(g=>g.items.length);
+ const top=m=>m.first&&mActive(m,T0);const cats=[...TM.filter(top).map(tg),...CATS.filter(([k])=>!XC.includes(k)).map(cg),...TM.filter(m=>!top(m)).map(tg),...CATS.filter(([k])=>XC.includes(k)).map(cg)].filter(g=>g.items.length);
  renderHours();
  bar.innerHTML=cats.map((g,i)=>`<button class="tab${i?'':' on'}" data-c="${g.k}">${g.l}<i></i></button>`).join('');requestAnimationFrame(fitTabs);bar.scrollLeft=0;
  if(vo)vo.disconnect();if(so)so.disconnect();
