@@ -11,6 +11,17 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>
 html.lt img[src$="roxolana.svg"]{filter:brightness(0);opacity:.85}
+#splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;transition:transform .8s cubic-bezier(.7,0,.2,1),opacity .4s;touch-action:none}
+#splash.up{transform:translateY(-100%)}#splash.fade{opacity:0}
+#splash .sp-bg{position:absolute;inset:0;background:center/cover no-repeat}#splash .sp-bg.in{animation:spz 2.4s ease-out both}
+@keyframes spz{from{transform:scale(1.08);filter:brightness(.7)}to{transform:scale(1);filter:none}}
+#splash .sp-dim{position:absolute;inset:0;background:linear-gradient(180deg,#000 0%,rgba(0,0,0,.75) 45%,#000 100%)}
+#splash .sp-logo{position:relative;transform:scale(1.7);display:grid;justify-items:center;animation:spl .9s .1s ease-out both}
+@keyframes spl{from{opacity:0;transform:scale(1.55)}to{opacity:1;transform:scale(1.7)}}
+#splash .lg-white{filter:brightness(0) invert(1)}#splash .lg-black{filter:brightness(0)}
+#splash .sp-hint{position:absolute;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));width:34px;height:34px;margin-left:-17px;opacity:.8;animation:sph 1.1s ease-in-out infinite}
+@keyframes sph{0%,100%{transform:translateY(4px)}50%{transform:translateY(-6px)}}
+html.splashing,html.splashing body{overflow:hidden}
 :root{color-scheme:dark;--bg:#0b0b0b;--card:#161616;--line:#2a2a2a;--ink:#f2ede4;--mut:#8c8c8c;--acc:#c9a86a;--bg2:#000;--on-acc:#0b0b0b;--brass:linear-gradient(135deg,#f0dca4,#c9a86a 35%,#e3c88c 60%,#8c6630);--serif:'Playfair Display',Georgia,serif;--tex:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='2' shape-rendering='crispEdges'%3E%3Crect width='1' height='1' fill='%23080808'/%3E%3Crect x='1' width='1' height='1' fill='%230e0e0e'/%3E%3Crect y='1' width='1' height='1' fill='%230c0c0c'/%3E%3Crect x='1' y='1' width='1' height='1' fill='%230a0a0a'/%3E%3C/svg%3E") 0 0/2px 2px;--tex2:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='2' shape-rendering='crispEdges'%3E%3Crect width='1' height='1' fill='%23000000'/%3E%3Crect x='1' width='1' height='1' fill='%23050505'/%3E%3Crect y='1' width='1' height='1' fill='%23030303'/%3E%3Crect x='1' y='1' width='1' height='1' fill='%23010101'/%3E%3C/svg%3E") 0 0/2px 2px}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg2);color:var(--ink);font:15px/1.45 Manrope,system-ui,sans-serif}
@@ -572,6 +583,24 @@ setTbl();
 if(mlist().some(a=>a.hasImg||a.hasVid))loadMedia().then(()=>{render(cur,scrollY);sync();});
 setMode(mode);
 sync();
+/* ---- opening screen: background (colour or dimmed photo) + logo, then it slides up to reveal the menu. Set in the panel, key mr-splash; photo in IndexedDB 'splash-<venue>.jpg'. Once per visit (tab) per venue. */
+const SPL0={rox:{mode:'photo',src:'v/r05-s0.jpg',dim:55,logo:'auto'},batoni:{mode:'color',dim:55,logo:'auto'}};
+const splCfg=v=>({dim:55,logo:'auto',...(SPL0[v]||{mode:'color'}),...((LS.get('mr-splash',{})||{})[v]||{})});
+window.mrSplash=(force)=>{const v=cur,c=splCfg(v);let seen=false;try{seen=sessionStorage.getItem('mr-splash-'+v)}catch(e){}
+ let inAdmin=false;try{inAdmin=window.parent!==window&&!!parent.document.getElementById('pvf')}catch(e){}
+ if(!force&&(seen||inAdmin))return Promise.resolve();try{sessionStorage.setItem('mr-splash-'+v,'1')}catch(e){}
+ const old=document.getElementById('splash');if(old)old.remove();
+ const T=(LS.get('mr-theme',{})||{})[v]||{},bg=(c.mode==='color'&&hx(c.color))?toHx(hx(c.color)):(hx(T.bg)?toHx(hx(T.bg)):'#0b0b0b');
+ const photo=c.mode==='photo',light=!photo&&lum(hx(bg))>.4,lg=c.logo==='auto'?(photo?'white':light?'black':'orig'):c.logo;
+ const el=document.createElement('div');el.id='splash';el.setAttribute('aria-hidden','true');
+ el.innerHTML=`<div class="sp-bg" style="background-color:${bg}"></div>${photo?`<div class="sp-dim" style="opacity:${Math.max(0,Math.min(90,+c.dim||0))/100}"></div>`:''}<div class="sp-logo brand lg-${lg}">${V[v].brand}</div><div class="sp-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></div>`;
+ el.style.color=light?'#1c1915':'#f2ede4';document.body.append(el);document.documentElement.classList.add('splashing');
+ if(photo){const setP=u=>{const b=el.querySelector('.sp-bg');const im=new Image();im.onload=()=>{b.style.backgroundImage=`url(${u})`;b.classList.add('in')};im.src=u};
+  if(c.own)IDB.get('splash-'+v+'.jpg').then(b=>b&&setP(URL.createObjectURL(b))).catch(()=>{});else if(c.src)setP(c.src);}
+ let calm=false;try{calm=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+ return new Promise(res=>{let done=false,tm;const go=()=>{if(done)return;done=true;clearTimeout(tm);el.classList.add(calm?'fade':'up');document.documentElement.classList.remove('splashing');setTimeout(()=>{el.remove();res()},calm?400:850)};
+  el.addEventListener('pointerdown',go);tm=setTimeout(go,force?1600:1500);});};
+window.mrSplashP=window.mrSplash();
 /* ---- auto language ---- */
 (()=>{
 const LN={en:['EN','English'],uk:['UA','Українська'],pl:['PL','Polski'],de:['DE','Deutsch'],ar:['AR','العربية']},LI={uk:0,pl:1,de:2,ar:3};
@@ -651,15 +680,16 @@ let calm=false;try{calm=matchMedia('(prefers-reduced-motion: reduce)').matches}c
 if(inAdmin||calm||ss.get('mr-tour'))return;
 let stop=false,raf=0,tm=0;
 const evs=['pointerdown','touchstart','wheel','keydown'];
-const end=()=>{if(stop)return;stop=true;cancelAnimationFrame(raf);clearTimeout(tm);ss.set('mr-tour');evs.forEach(t=>removeEventListener(t,end,true));};
-evs.forEach(t=>addEventListener(t,end,{capture:true,passive:true}));
+const end=()=>{if(stop)return;stop=true;cancelAnimationFrame(raf);clearTimeout(tm);ss.set('mr-tour');evs.forEach(t=>removeEventListener(t,onEv,true));};
+const onEv=e=>{if(e.target&&e.target.closest&&e.target.closest('#splash'))return;end();};
+evs.forEach(t=>addEventListener(t,onEv,{capture:true,passive:true}));
 const glide=(to,ms,done)=>{const from=scrollY,d=to-from,t0=performance.now();
  const f=now=>{if(stop)return;const k=Math.min(1,(now-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;scrollTo(0,from+d*e);k<1?raf=requestAnimationFrame(f):done&&done();};raf=requestAnimationFrame(f);};
 const next=i=>{if(stop)return;const ds=[...document.querySelectorAll('.dish')].filter(x=>x.offsetParent);
  const hh=(document.querySelector('header')||{offsetHeight:0}).offsetHeight;
  if(i>=ds.length||i>=12){tm=setTimeout(()=>glide(0,1600,end),2600);return;}
  glide(Math.max(0,ds[i].getBoundingClientRect().top+scrollY-hh),1400,()=>{tm=setTimeout(()=>next(i+1),2600);});};
-const go=()=>{tm=setTimeout(()=>{if(scrollY<40)next(1);else end();},3000);};
+const go=()=>{Promise.resolve(window.mrSplashP).then(()=>{if(stop)return;tm=setTimeout(()=>{if(scrollY<40)next(1);else end();},window.mrSplashP?1800:3000);});};
 document.readyState==='complete'?go():addEventListener('load',go);
 }catch(e){}})();
 </script>

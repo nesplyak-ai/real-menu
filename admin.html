@@ -165,6 +165,7 @@ textarea.in{height:auto;padding:10px 12px;min-height:84px;resize:vertical}
 .pre{border:1px solid var(--line);border-radius:14px;overflow:hidden;text-align:left}.pre.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
 .pre .sw{height:58px;display:flex;align-items:center;justify-content:center;gap:8px;font:600 18px var(--serif)}.pre .sw i{width:26px;height:26px;border-radius:6px}
 .pre span{display:block;padding:8px 10px;font-size:12px;font-weight:700}
+.spv{position:relative;overflow:hidden;background:#000 center/cover}.spv i{position:absolute;inset:0;background:linear-gradient(180deg,#000,rgba(0,0,0,.75) 45%,#000)}
 .aut{display:inline-block;margin-left:4px;padding:2px 8px;min-height:24px;border:1px solid var(--line);border-radius:6px;font-size:11px;font-weight:700;color:var(--mut)}.aut.on{color:var(--acc);border-color:var(--acc)}
 .warnb{border:1px solid var(--hot);color:#f3b3ad;border-radius:10px;padding:10px 12px;font-size:13px;margin-top:12px}.okb{color:#7ccf8a;font-size:13px;font-weight:700;margin-top:12px}
 @media(max-width:600px){.crow{grid-template-columns:1fr auto}.crow .in{grid-column:1/3;width:100%}.crow small{grid-column:1/3}}
@@ -273,6 +274,10 @@ const U={
 'Guest view is back to the real time':'Вигляд для гостя знову за реальним часом',
 'Mon':'Пн','Tue':'Вт','Wed':'Ср','Thu':'Чт','Fri':'Пт','Sat':'Сб','Sun':'Нд','Monday':'Понеділок','Tuesday':'Вівторок','Wednesday':'Середа','Thursday':'Четвер','Friday':'Пʼятниця','Saturday':'Субота','Sunday':'Неділя',
 'Main text':'Основний текст','Secondary text':'Додатковий текст','Dish names, headings and descriptions.':'Назви страв, заголовки та описи.','Weights, hints, inactive sections and small notes.':'Вага, підказки, неактивні розділи та дрібні примітки.','Auto: follows the background':'Авто: підбирається під фон','Custom · back to auto':'Свій колір · повернути авто','White & gold':'Білий і золотий','Sand & terracotta':'Пісочний і теракота','White & black':'Білий і чорний',
+'Opening screen':'Заставка','When a guest opens the menu, they first see your logo on this background. After a second and a half it slides up and reveals the menu, which shows guests that the page scrolls. A tap skips it. It shows once per visit.':'Коли гість відкриває меню, спершу він бачить ваш логотип на цьому фоні. Через півтори секунди заставка виїжджає вгору й відкриває меню, і гість одразу розуміє, що сторінка гортається. Дотик пропускає заставку. Вона показується один раз за візит.',
+'Colour':'Колір','Photo':'Фото','Replace photo':'Замінити фото','Upload photo':'Завантажити фото','One photo of the restaurant: the room, the bar or the terrace. It is cropped to the phone screen automatically, so any photo works.':'Одне фото ресторану: зал, бар чи тераса. Воно автоматично обрізається під екран телефона, тож підійде будь-яке фото.','Now showing a sample photo.':'Зараз показано фото-приклад.',
+'Darkening ·':'Затемнення ·','Pick the opening screen colour':'Вибрати колір заставки','Opening screen colour code':'Код кольору заставки','Usually the same as the menu background. A white screen suits a logo made for white.':'Зазвичай такий самий, як фон меню. Білий фон підходить для логотипа, створеного для білого.',
+'Logo colour':'Колір логотипа','Auto':'Авто','Original':'Оригінал','White':'Білий','Black':'Чорний','Auto makes the logo white on a photo and dark on a light colour. If your logo only works on white, pick Colour with a white background.':'«Авто» робить логотип білим на фото і темним на світлому кольорі. Якщо ваш логотип добре виглядає лише на білому, виберіть «Колір» із білим фоном.','Show on the phone':'Показати на телефоні',
 'Apple Pay':'Apple Pay','Card':'Картка',
 'Champagne':'Шампанське','Sparkling wine':'Ігристе вино','White wine':'Біле вино','Orange wine':'Оранжеве вино','Rosé wine':'Рожеве вино','Red wine':'Червоне вино','Whisky':'Віскі','Rum':'Ром','Vodka':'Горілка','Tequila':'Текіла','Gin':'Джин','Brandy & cognac':'Бренді та коньяк','Liqueurs':'Лікери','Bitters & vermouth':'Біттери та вермут','dry':'сухе','semi-dry':'напівсухе','semi-sweet':'напівсолодке','Italy':'Італія','France':'Франція','Spain':'Іспанія','Germany':'Німеччина','Chile':'Чилі','Georgia':'Грузія','Ukraine':'Україна','New Zealand':'Нова Зеландія'
 };
@@ -382,7 +387,7 @@ const pvHash=()=>`#${ven}-qr-${pvTable}`;
 const setPv=()=>{$('#pvt').textContent='Table '+pvTable;$('#pvo').href=BASE+pvHash();try{fr.contentWindow.location.replace('index.html'+pvHash())}catch(e){fr.src='index.html'+pvHash()}};
 fr.addEventListener('load',()=>{if(D)return;try{D=fr.contentWindow.MR}catch(e){D=null}
  if(!D||!D.V){$('#main').innerHTML='<div class="empty">The control panel could not read the menu data in this browser. Open it from the artifact page on claude.ai.</div>';return}
- if(!LS.get('mr-seeded',0))seed();renderAll();Promise.all([...added.map(a=>a.id),...Object.keys(ov)].map(loadThumb)).then(()=>{if(view==='menu')renderMenu()});});
+ if(!LS.get('mr-seeded',0))seed();renderAll();Promise.all(Object.keys(VEN).map(async v=>{try{const b=await IDB.get('splash-'+v+'.jpg');if(b)AM['splash-'+v]=URL.createObjectURL(b)}catch(e){}})).then(()=>{if(view==='brand')renderBrand()});Promise.all([...added.map(a=>a.id),...Object.keys(ov)].map(loadThumb)).then(()=>{if(view==='menu')renderMenu()});});
 fr.src='index.html'+pvHash();
 
 // rendering
@@ -477,8 +482,39 @@ const renderBrand=()=>{const t=curTh();
   <div style="margin-top:14px"><button class="go g2" data-thrst>Back to standard black &amp; gold</button></div></div>
  <div class="box"><h2>Ready-made pairs</h2><p class="note">A quick start. You can fine-tune either colour after.</p>
   <div class="pres">${PRE.map(([n,b,a])=>`<button class="pre${t.bg.toUpperCase()===b&&t.acc.toUpperCase()===a?' on':''}" data-pre="${b}|${a}"><div class="sw" style="background:${b};color:${autoTx(b,'ink')}"><i style="background:${a}"></i>Aa</div><span>${n}</span></button>`).join('')}</div></div>
+ ${splBox()}
  <p class="note">Colours are saved for each restaurant separately. Logos stay as they are, so a gold logo may need a version in the new colour.</p>`;
 };
+
+
+// opening screen (guest menu reads mr-splash; own photo in IndexedDB 'splash-<venue>.jpg')
+const SPL0={rox:{mode:'photo',src:'v/r05-s0.jpg',dim:55,logo:'auto'},batoni:{mode:'color',dim:55,logo:'auto'}};
+let SPL=LS.get('mr-splash',{})||{};
+const spc=()=>({dim:55,logo:'auto',...(SPL0[ven]||{mode:'color'}),...(SPL[ven]||{})});
+const saveSp=(p,msg)=>{SPL[ven]={...(SPL[ven]||{}),...p};LS.set('mr-splash',SPL);if(msg!==false)toast(msg||'Saved · live in the guest menu')};
+const spImg=()=>{const c=spc();return c.own?(AM['splash-'+ven]||''):c.src||''};
+const loadSpImg=async()=>{const k='splash-'+ven;if(AM[k]){URL.revokeObjectURL(AM[k]);delete AM[k]}try{const b=await IDB.get(k+'.jpg');if(b)AM[k]=URL.createObjectURL(b)}catch(e){}};
+const splBox=()=>{const c=spc(),ph=c.mode==='photo',im=spImg(),bg=c.color||curTh().bg;
+ return `<div class="box" id="spbox"><h2>Opening screen</h2><p class="note">When a guest opens the menu, they first see your logo on this background. After a second and a half it slides up and reveals the menu, which shows guests that the page scrolls. A tap skips it. It shows once per visit.</p>
+ <div class="seg" style="margin:4px 0 14px"><button data-spmode="color" class="${ph?'':'on'}">Colour</button><button data-spmode="photo" class="${ph?'on':''}">Photo</button></div>
+ ${ph?`<div class="up"><span class="dv spv" style="aspect-ratio:9/16;${im?`background-image:url(${im})`:''}"><i style="opacity:${(+c.dim||0)/100}"></i></span><div class="ubs"><label class="go g2 ub">${c.own?'Replace photo':'Upload photo'}<input type="file" accept="image/*" data-spup hidden></label><small>One photo of the restaurant: the room, the bar or the terrace. It is cropped to the phone screen automatically, so any photo works.${c.own?'':' <span>Now showing a sample photo.</span>'}</small></div></div>
+  <label class="fl" style="margin-top:12px">Darkening · <span id="spdv">${c.dim}%</span><input type="range" min="0" max="90" step="5" value="${c.dim}" data-spdim style="accent-color:var(--acc)"></label>`
+ :`<div class="crow"><div><b>Background</b></div><input type="color" data-spc value="${bg}" aria-label="Pick the opening screen colour"><input class="in" data-spx value="${bg}" maxlength="7" spellcheck="false" aria-label="Opening screen colour code"><small>Usually the same as the menu background. A white screen suits a logo made for white.</small></div>`}
+ <div class="fl">Logo colour<div class="seg">${[['auto','Auto'],['orig','Original'],['white','White'],['black','Black']].map(([k,l])=>`<button data-splg="${k}" class="${c.logo===k?'on':''}">${l}</button>`).join('')}</div></div>
+ <p class="note" style="margin:6px 0 0">Auto makes the logo white on a photo and dark on a light colour. If your logo only works on white, pick Colour with a white background.</p>
+ <div style="margin-top:14px"><button class="go" data-spprev>Show on the phone</button></div></div>`};
+const fit916=f=>new Promise(async res=>{const u=URL.createObjectURL(f),im=new Image();im.src=u;await im.decode();const c=document.createElement('canvas');c.width=1080;c.height=1920;const g=c.getContext('2d'),r=Math.max(1080/im.naturalWidth,1920/im.naturalHeight),w=im.naturalWidth*r,hh=im.naturalHeight*r;g.drawImage(im,(1080-w)/2,(1920-hh)/2,w,hh);URL.revokeObjectURL(u);c.toBlob(res,'image/jpeg',.82)});
+const spPrev=()=>{try{if(window.matchMedia('(max-width:900px)').matches){view='preview';renderNav()}fr.contentWindow.mrSplash(true)}catch(e){}};
+$('#main').addEventListener('click',e=>{const t=e.target.closest('button');if(!t||view!=='brand')return;const d=t.dataset;
+ if(d.spmode){saveSp({mode:d.spmode});renderBrand();return}
+ if(d.splg){saveSp({logo:d.splg});renderBrand();return}
+ if(d.spprev!==undefined)spPrev()});
+$('#main').addEventListener('input',e=>{const d=e.target.dataset;if(view!=='brand')return;
+ if(d.spdim!==undefined){const v=+e.target.value;$('#spdv').textContent=v+'%';const i=$('.spv i');if(i)i.style.opacity=v/100;clearTimeout(dt.sp);dt.sp=setTimeout(()=>saveSp({dim:v}),300);return}
+ if(d.spc!==undefined){const v=e.target.value.toUpperCase();$('[data-spx]').value=v;clearTimeout(dt.sp);dt.sp=setTimeout(()=>saveSp({color:v}),300);return}
+ if(d.spx!==undefined){const c=hx(e.target.value);if(!c)return;const v='#'+c.map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase();$('[data-spc]').value=v;clearTimeout(dt.sp);dt.sp=setTimeout(()=>saveSp({color:v}),400)}});
+$('#main').addEventListener('change',async e=>{if(e.target.dataset.spup===undefined)return;const f=e.target.files&&e.target.files[0];if(!f)return;toast('Saving the photo…');
+ try{const b=await fit916(f);await IDB.put('splash-'+ven+'.jpg',b);await loadSpImg();saveSp({own:1,mode:'photo'},'Photo saved · live in the guest menu');renderBrand()}catch(err){toast('This browser could not save that photo.')}});
 
 // hours & time-limited menus (guest menu reads mr-sched; demo clock mr-simtime)
 const DSH=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],DFULL=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
@@ -647,7 +683,7 @@ $('#main').addEventListener('change',e=>{const id=e.target.dataset.price;if(!id)
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#dw').classList.contains('show')){$('#dw').classList.remove('show');editId=null}});
 $('#snd').addEventListener('click',()=>{sound=!sound;if(sound&&!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}$('#snd').textContent='Sound alerts: '+(sound?'on':'off');beep()});
 $('#rst').addEventListener('click',e=>{const b=e.currentTarget;if(!b.classList.contains('warn')){b.classList.add('warn');b.textContent='Tap again to reset';setTimeout(()=>{b.classList.remove('warn');b.textContent='Reset demo data'},3000);return}
- b.classList.remove('warn');b.textContent='Reset demo data';[...added.map(a=>a.id),...Object.keys(ov)].forEach(id=>['.jpg','.mp4','.p0','.p1','.p2','.p3'].forEach(x=>IDB.del(id+x).catch(()=>{})));added=[];LS.set('mr-add',added);ov={};LS.set('mr-ov',ov);pays=[];LS.set('mr-pays',pays);tcount={rox:20,batoni:16};LS.set('mr-tables',tcount);SCH={};LS.set('mr-sched',SCH);THM={};LS.set('mr-theme',THM);REV={};LS.set('mr-reviews',REV);localStorage.removeItem('mr-simtime');if(D)seed();renderAll();toast('Demo data reset')});
+ b.classList.remove('warn');b.textContent='Reset demo data';[...added.map(a=>a.id),...Object.keys(ov)].forEach(id=>['.jpg','.mp4','.p0','.p1','.p2','.p3'].forEach(x=>IDB.del(id+x).catch(()=>{})));added=[];LS.set('mr-add',added);ov={};LS.set('mr-ov',ov);pays=[];LS.set('mr-pays',pays);tcount={rox:20,batoni:16};LS.set('mr-tables',tcount);SCH={};LS.set('mr-sched',SCH);SPL={};LS.set('mr-splash',SPL);Object.keys(VEN).forEach(v=>IDB.del('splash-'+v+'.jpg').catch(()=>{}));THM={};LS.set('mr-theme',THM);REV={};LS.set('mr-reviews',REV);localStorage.removeItem('mr-simtime');if(D)seed();renderAll();toast('Demo data reset')});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['live','menu','tables','sched','brand','reviews'].includes(h)&&h!==view){view=h;renderAll()}});
 addEventListener('storage',e=>{
  if(e.key==='mr-orders'){const old=new Set(orders.map(o=>o.num));orders=LS.get('mr-orders',[]);const nw=orders.filter(o=>!old.has(o.num));
