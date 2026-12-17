@@ -359,8 +359,9 @@ const STAT=[['new','New'],['prep','Preparing'],['ready','Ready'],['served','Serv
 const NEXT={new:['prep','Start'],prep:['ready','Ready'],ready:['served','Served']};
 const IC={edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',glass:'<path d="M8 3h8l-.5 6a3.5 3.5 0 0 1-7 0z"/><path d="M12 12.5V20M8.5 20h7"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
-if(!/batoni/.test(location.search+location.hash))delete VEN.batoni;
-let D=null,ven=LS.get('mr-admin-venue','rox');if(!VEN[ven])ven='rox';
+LS.get('mr-venues',[]).forEach(c=>{if(!c||!/^[a-z0-9]+$/.test(c.id))return;if(VEN[c.id]){if(c.logo)VEN[c.id].th=c.logo;return}VEN[c.id]={name:c.name,sub:c.cuisine||'',th:c.logo||''}});
+const QV=(new URLSearchParams(location.search).get('v')||location.search.slice(1).split('&')[0]||'').toLowerCase();
+let D=null,ven=VEN[QV]?QV:'rox';for(const k in VEN)if(k!==ven)delete VEN[k];
 let view=['live','menu','tables','sched','brand','reviews'].includes(location.hash.slice(1))?location.hash.slice(1):'live';
 let pays=LS.get('mr-pays',[]),ov=LS.get('mr-ov',{}),orders=LS.get('mr-orders',[]),calls=LS.get('mr-calls',[]),tcount=LS.get('mr-tables',{rox:20,batoni:16});
 let added=LS.get('mr-add',[]);const AM={};

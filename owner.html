@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#050505">
+<title>REAL MENU · Owner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0b0b;--card:#151515;--card2:#1f1f1f;--line:#2a2a2a;--ink:#f2ede4;--mut:#938d84;--acc:#c9a86a;--hot:#e2574c;--serif:'Playfair Display',Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Manrope,system-ui,sans-serif}
+button,input{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.w{max-width:760px;margin:0 auto;padding:22px 18px 60px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font:700 30px var(--serif);margin:0}h2{font:700 22px var(--serif);margin:34px 0 12px}
+p.s{color:var(--mut);margin:6px 0 0}
+.lng{flex:none;display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.lng button{padding:8px 14px;font-weight:700;font-size:13px;color:var(--mut)}.lng button.on{background:var(--acc);color:#1a1208}
+.v{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:10px}
+.th{width:64px;height:64px;border-radius:10px;background:#000 center/contain no-repeat;border:1px solid var(--line);display:grid;place-items:center;font:700 26px var(--serif);color:var(--acc)}
+.v b{font-weight:700;font-size:17px}.v small{display:block;color:var(--mut);font-size:13px}
+.v code{font-size:12px;color:var(--mut);word-break:break-all}
+.acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.go{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 14px;border-radius:10px;background:var(--acc);color:#1a1208;font-weight:800;font-size:13px;text-decoration:none}
+.g2{background:none;border:1px solid var(--line);color:var(--ink)}.del{color:var(--hot)}.del.arm{border-color:var(--hot);background:rgba(226,87,76,.12)}
+form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:14px}
+label{display:grid;gap:6px;font-weight:700;font-size:13px}
+.in{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-weight:500}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.col{display:flex;align-items:center;gap:10px}.col input[type=color]{width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:none;padding:3px}.col .in{flex:1}
+.pre{display:flex;flex-wrap:wrap;gap:8px}.pre button{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:12px;font-weight:700}.pre i{width:18px;height:18px;border-radius:6px;border:1px solid var(--line)}
+.up{display:flex;align-items:center;gap:12px}
+.note{color:var(--mut);font-size:13px;margin:0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,160%);background:var(--card2);border:1px solid var(--acc);border-radius:10px;padding:12px 16px;font-weight:700;transition:transform .3s;z-index:9}.toast.show{transform:translate(-50%,0)}
+@media(max-width:520px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="w">
+ <div class="top"><div><h1 data-t="Restaurants">Restaurants</h1><p class="s" data-t="sub">Only for you. Guests and restaurants never see this page.</p></div><div class="lng"><button data-l="uk">UA</button><button data-l="en">EN</button></div></div>
+ <div id="list"></div>
+ <h2 data-t="Add a restaurant">Add a restaurant</h2>
+ <form id="f" autocomplete="off">
+  <label><span data-t="Name">Name</span><input class="in" name="name" required maxlength="40" data-p="e.g. L-Bar Asia"></label>
+  <label><span data-t="Kitchen or style (optional)">Kitchen or style (optional)</span><input class="in" name="cuisine" maxlength="60" data-p="e.g. Asian bar &amp; kitchen"></label>
+  <div class="up"><span class="th" id="lp"></span><div><label class="go g2" style="display:inline-flex"><span data-t="Upload logo">Upload logo</span><input type="file" accept="image/*" id="lf" hidden></label><p class="note" data-t="logo">PNG with a transparent background or SVG works best.</p></div></div>
+  <div class="two">
+   <label><span data-t="Background">Background</span><span class="col"><input type="color" name="bg" value="#0b0b0b"><input class="in" name="bgt" value="#0b0b0b"></span></label>
+   <label><span data-t="Accent">Accent</span><span class="col"><input type="color" name="acc" value="#c9a86a"><input class="in" name="acct" value="#c9a86a"></span></label>
+  </div>
+  <div class="pre" id="pre"></div>
+  <p class="note" data-t="more">Text colours, the opening screen, hours and dishes are set later in the restaurant's own panel.</p>
+  <div><button class="go" type="submit" data-t="Add restaurant">Add restaurant</button></div>
+ </form>
+ <p class="note" style="margin-top:16px" data-t="local">For now, restaurants you add here are saved in this browser only. Open their menus and panels from the same phone or computer. Once the shared database is connected, they will work everywhere.</p>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){localStorage.setItem(k,JSON.stringify(v))}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const BUILT=[{id:'rox',name:'Roxolana',cuisine:'Modern bistro, grill & bar',logo:'v/roxolana.svg'},{id:'batoni',name:'Batoni',cuisine:'Georgian & European kitchen',logo:''}];
+const UK={Restaurants:'Ресторани',sub:'Тільки для вас. Гості й ресторани цю сторінку не бачать.','Add a restaurant':'Додати ресторан',Name:'Назва','Kitchen or style (optional)':'Кухня або стиль (необовʼязково)','Upload logo':'Завантажити логотип','Change logo':'Змінити логотип',logo:'Найкраще PNG з прозорим фоном або SVG.',Background:'Фон',Accent:'Акцент',more:'Кольори тексту, перший екран, години роботи й страви налаштовуються потім у панелі самого ресторану.','Add restaurant':'Додати ресторан',local:'Поки що ресторани, які ви додаєте тут, зберігаються тільки в цьому браузері. Відкривайте їхні меню й панелі з того самого телефона чи компʼютера. Коли підключимо спільну базу, вони працюватимуть усюди.','Open menu':'Відкрити меню','Open panel':'Відкрити панель','Copy menu link':'Скопіювати посилання',Delete:'Видалити','Tap again to delete':'Натисніть ще раз, щоб видалити','Link copied':'Посилання скопійовано','Restaurant added':'Ресторан додано','Logo saved':'Логотип збережено','Deleted':'Видалено','e.g. L-Bar Asia':'напр. L-Bar Asia','e.g. Asian bar & kitchen':'напр. азійський бар і кухня','Built in':'Вбудований','Dark & gold':'Темний і золото','White & gold':'Білий і золото','White & black':'Білий і чорний','Black & red':'Чорний і червоний','Name the restaurant first':'Спочатку введіть назву','Logo is too large':'Логотип завеликий'};
+let L=localStorage.getItem('mr-alang')||(/^(uk|ru|be)/i.test(navigator.language||'')?'uk':'en');
+const T=k=>L==='uk'&&UK[k]||k;
+let logo='',arm=null;
+const PRE=[['Dark & gold','#0b0b0b','#c9a86a'],['White & gold','#ffffff','#a8843f'],['White & black','#ffffff','#111111'],['Black & red','#0b0b0b','#d0443a']];
+const custom=()=>LS.get('mr-venues',[]);
+const all=()=>{const c=custom();return [...BUILT.map(b=>{const o=c.find(x=>x.id===b.id);return {...b,built:1,logo:(o&&o.logo)||b.logo}}),...c.filter(x=>!BUILT.some(b=>b.id===x.id))]};
+const url=(f,h)=>new URL(f,location.href).href+h;
+const menuUrl=v=>url('index.html','#'+v.id),panelUrl=v=>url('admin.html','?v='+v.id);
+function render(){
+ document.documentElement.lang=L;document.querySelectorAll('[data-l]').forEach(b=>b.classList.toggle('on',b.dataset.l===L));
+ document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T(e.dataset.t));
+ document.querySelectorAll('[data-p]').forEach(e=>e.placeholder=T(e.dataset.p));
+ $('#pre').innerHTML=PRE.map(([n,b,a])=>`<button type="button" data-pre="${b}|${a}"><i style="background:${b}"></i><i style="background:${a}"></i>${T(n)}</button>`).join('');
+ $('#lp').style.backgroundImage=logo?`url("${logo}")`:'';
+ $('#list').innerHTML=all().map(v=>`<div class="v"><span class="th" style="${v.logo?`background-image:url('${esc(v.logo)}')`:''}">${v.logo?'':esc((v.name||'?')[0])}</span><div><b>${esc(v.name)}</b><small>${esc(v.cuisine||'')}${v.built?' · '+T('Built in'):''}</small><code>${esc(menuUrl(v))}</code></div>
+ <div class="acts"><a class="go" href="${menuUrl(v)}" target="_blank" rel="noopener">${T('Open menu')}</a><a class="go g2" href="${panelUrl(v)}" target="_blank" rel="noopener">${T('Open panel')}</a><button class="go g2" data-copy="${v.id}">${T('Copy menu link')}</button><label class="go g2">${T('Change logo')}<input type="file" accept="image/*" data-logo="${v.id}" hidden></label>${v.built?'':`<button class="go g2 del${arm===v.id?' arm':''}" data-del="${v.id}">${T(arm===v.id?'Tap again to delete':'Delete')}</button>`}</div></div>`).join('');
+}
+const toast=m=>{const t=$('#toast');t.textContent=T(m);t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),1800)};
+// logo → small data URL (SVG kept as is)
+const readLogo=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{if(/svg/.test(f.type)){if(r.result.length>300000)return rej();return res(r.result)}const im=new Image();im.onload=()=>{const s=Math.min(1,480/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/png'))};im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(f)});
+const TR={а:'a',б:'b',в:'v',г:'h',ґ:'g',д:'d',е:'e',є:'ie',ж:'zh',з:'z',и:'y',і:'i',ї:'i',й:'i',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'kh',ц:'ts',ч:'ch',ш:'sh',щ:'shch',ь:'',ю:'iu',я:'ia',ы:'y',э:'e',ё:'e',ъ:''};
+const slug=n=>{let s=[...n.toLowerCase()].map(c=>TR[c]??c).join('').replace(/[^a-z0-9]/g,'').slice(0,16)||'venue';const ids=all().map(v=>v.id);let k=s,i=2;while(ids.includes(k))k=s+i++;return k};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.l){L=d.l;localStorage.setItem('mr-alang',L);render();return}
+ if(d.pre){const [bg,acc]=d.pre.split('|');const f=$('#f');f.bg.value=f.bgt.value=bg;f.acc.value=f.acct.value=acc;return}
+ if(d.copy){const v=all().find(x=>x.id===d.copy);navigator.clipboard&&navigator.clipboard.writeText(menuUrl(v)).then(()=>toast('Link copied'),()=>{});return}
+ if(d.del){if(arm!==d.del){arm=d.del;render();setTimeout(()=>{if(arm===d.del){arm=null;render()}},4000);return}arm=null;LS.set('mr-venues',custom().filter(x=>x.id!==d.del));render();toast('Deleted');return}
+});
+document.addEventListener('change',async e=>{const t=e.target;
+ if(t.id==='lf'&&t.files[0]){try{logo=await readLogo(t.files[0]);render()}catch(_){toast('Logo is too large')}t.value='';return}
+ if(t.dataset.logo&&t.files[0]){let lg;try{lg=await readLogo(t.files[0])}catch(_){toast('Logo is too large');return}const id=t.dataset.logo,c=custom(),o=c.find(x=>x.id===id);if(o)o.logo=lg;else c.push({id,logo:lg});try{LS.set('mr-venues',c)}catch(_){toast('Logo is too large');return}render();toast('Logo saved');return}
+});
+document.addEventListener('input',e=>{const t=e.target,f=$('#f');if(t.form!==f)return;const hx=/^#[0-9a-f]{6}$/i;
+ if(t.name==='bg')f.bgt.value=t.value;if(t.name==='acc')f.acct.value=t.value;
+ if(t.name==='bgt'&&hx.test(t.value))f.bg.value=t.value;if(t.name==='acct'&&hx.test(t.value))f.acc.value=t.value;});
+$('#f').addEventListener('submit',e=>{e.preventDefault();const f=e.target,name=f.name.value.trim();if(!name){toast('Name the restaurant first');return}
+ const id=slug(name),c=custom();c.push({id,name,cuisine:f.cuisine.value.trim(),logo});
+ try{LS.set('mr-venues',c)}catch(_){toast('Logo is too large');return}
+ const th=LS.get('mr-theme',{});th[id]={bg:f.bg.value,acc:f.acc.value};LS.set('mr-theme',th);
+ f.reset();logo='';render();toast('Restaurant added');});
+render();
+</script>
+</body>
+</html>
