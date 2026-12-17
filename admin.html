@@ -28,6 +28,7 @@ nav{background:var(--side);border-right:1px solid var(--line);padding:20px 14px;
 .nb .bd{margin-left:auto;background:var(--hot);color:#fff;border-radius:6px;font-size:11px;font-weight:800;padding:1px 7px}
 .nb .bd:empty{display:none}
 .pvb{display:none}
+.lng{display:inline-flex;align-self:flex-start;margin:14px 8px 0;border:1px solid var(--line);border-radius:10px;overflow:hidden}.lng button{min-width:44px;min-height:32px;padding:0 10px;font-size:12px;font-weight:800;color:var(--mut)}.lng button.on{background:var(--acc);color:#1a1208}
 .nfoot{margin-top:auto;display:grid;gap:2px}
 .nfoot button{color:var(--mut);font-size:13px;font-weight:600;text-align:left;padding:8px 12px;min-height:40px;border-radius:10px}
 .nfoot button:hover{color:var(--ink);background:var(--card)}
@@ -174,6 +175,7 @@ textarea.in{height:auto;padding:10px 12px;min-height:84px;resize:vertical}
  .nb,.pvb{display:flex;flex:1;flex-direction:column;justify-content:center;gap:2px;font-size:11px;padding:6px 4px;text-align:center}
  .nb .bd{position:absolute;top:2px;right:10%;margin:0}
  .nfoot{display:none}
+ .lng{margin:0 0 4px auto;order:-1}
  main{padding:18px 14px 60px}h1{font-size:30px}
  .pv{position:fixed;left:-9999px;top:0;width:360px;height:700px}
  body.pvmode main{display:none}
@@ -188,6 +190,7 @@ textarea.in{height:auto;padding:10px 12px;min-height:84px;resize:vertical}
 <div class="app">
 <nav id="nav">
  <div class="logo">MenuReal<small>Control panel</small></div>
+ <div class="lng" role="group" aria-label="Мова / Language"><button data-alang="uk">UA</button><button data-alang="en">EN</button></div>
  <div class="ven" id="ven"></div>
  <button class="nb" data-view="live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 17a7.5 7.5 0 0 1 15 0z"/><path d="M3 20h18"/><path d="M12 9.5V7.5M10.5 7.5h3"/></svg>Live orders<span class="bd" id="bdL"></span></button>
  <button class="nb" data-view="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg>Menu</button>
@@ -204,6 +207,121 @@ textarea.in{height:auto;padding:10px 12px;min-height:84px;resize:vertical}
 <div class="dw" id="dw"><div class="dim" data-close></div><div class="pn" id="dwb"></div></div>
 <div class="cm" id="cm" role="dialog" aria-label="Frame photos"><div class="cmp" id="cmb"></div></div>
 <div class="toast" id="toast" role="status"></div>
+<script>
+/* Panel language UA/EN: DOM text translator (same idea as the guest menu). Key mr-alang. Dish names and guests' own words stay as entered. */
+(()=>{
+const pl=(n,f)=>{n=Math.abs(n)%100;const a=n%10;return n>10&&n<20?f[2]:a>1&&a<5?f[1]:a===1?f[0]:f[2]};
+const U={
+'Control panel':'Панель керування','Live orders':'Замовлення наживо','Menu':'Меню','Tables & QR':'Столи та QR','Hours & menus':'Години та меню','Brand colours':'Кольори бренду','Reviews':'Відгуки','Guest view':'Вигляд для гостя','Guest view ·':'Вигляд для гостя ·',
+'Reset demo data':'Скинути демо-дані','Tap again to reset':'Натисніть ще раз, щоб скинути','Sound alerts: off':'Звук сповіщень: вимк.','Sound alerts: on':'Звук сповіщень: увімк.',
+'Loading the menu…':'Завантажуємо меню…','Open menu ↗':'Відкрити меню ↗','Order something or call the waiter here, and it lands in Live orders.':'Замовте щось або викличте офіціанта тут, і це з’явиться в «Замовлення наживо».',
+'Bistro, grill & bar':'Бістро, гриль і бар','Georgian & European':'Грузинська та європейська кухня',
+'The control panel could not read the menu data in this browser. Open it from the artifact page on claude.ai.':'Панель не змогла прочитати дані меню в цьому браузері. Відкрийте її зі сторінки демо.',
+// live
+'Open orders':'Відкриті замовлення','Waiter calls':'Виклики офіціанта','Revenue today':'Виторг сьогодні','Average bill':'Середній чек','No waiter calls right now.':'Зараз викликів немає.','Done':'Готово',
+'New':'Нові','Preparing':'Готуються','Ready':'Готові','Served':'Подано','Start':'Почати','Nothing here':'Тут порожньо','Later':'Пізніше','Paid':'Оплачено',
+'Guest ratings after payment':'Оцінки гостей після оплати','No ratings yet.':'Оцінок ще немає.','invited to review on Google':'запрошено залишити відгук у Google','sent privately to you':'надіслано вам особисто','sent you a private note':'надіслав вам особисте повідомлення','shown the private note form':'побачив форму особистого повідомлення',
+'The first orders and calls are sample data. Use Reset demo data to bring them back.':'Перші замовлення та виклики — це приклад. Кнопка «Скинути демо-дані» поверне їх.',
+'The bill':'Рахунок','Water':'Вода','More bread':'Ще хліба','Come over':'Підійдіть','just now':'щойно','New order':'Нове замовлення',
+// menu
+'+ Add dish':'+ Додати страву','+ Add drink':'+ Додати напій','Search dishes and drinks':'Пошук страв і напоїв','Search':'Пошук','All':'Усе','Available':'Є в наявності','Sold out':'Закінчилось','Hidden':'Приховано','Added':'Додано','Edited':'Змінено','Nothing matches your search.':'Нічого не знайдено.',
+'Cold starters':'Холодні закуски','Hot starters':'Гарячі закуски','Salads':'Салати','Soups':'Супи','Mains':'Основні страви','Grill':'Гриль','Desserts':'Десерти','Cocktails':'Коктейлі','Wine':'Вино','Beer':'Пиво','Spirits':'Міцні напої','Soft drinks':'Безалкогольні напої','Coffee & tea':'Кава та чай',
+'Vegetarian':'Вегетаріанська','Vegan':'Веганська','Gluten-free':'Без глютену','Halal':'Халяль','Contains pork':'Містить свинину','Pork':'Свинина','Signature':'Фірмова','For 2':'На двох',
+'Gluten':'Глютен','Crustaceans':'Ракоподібні','Eggs':'Яйця','Fish':'Риба','Peanuts':'Арахіс','Soy':'Соя','Milk':'Молоко','Nuts':'Горіхи','Celery':'Селера','Mustard':'Гірчиця','Sesame':'Кунжут','Sulphites':'Сульфіти','Lupin':'Люпин','Molluscs':'Молюски',
+// drawer
+'Close':'Закрити','Name':'Назва','Category':'Категорія','Group within the category (optional)':'Група в категорії (необов’язково)','e.g. Red wine':'напр. Червоне вино','Video and photo':'Відео та фото','Replace video':'Замінити відео','Upload video':'Завантажити відео','Upload photos':'Завантажити фото',
+'Size':'Обʼєм','Portion':'Порція','Price as shown, if it has two sizes':'Ціна для показу, якщо є два обʼєми','e.g. 220 / 1100 ₴':'напр. 220 / 1100 ₴','Ingredients':'Склад','Allergens':'Алергени','Diet marks':'Позначки дієти','Spiciness':'Гострота','None':'Без гостроти','Mild':'Легка','Medium':'Середня','Hot':'Гостра',
+'Guests filter the menu by these marks. Mark halal only if the restaurant can confirm it.':'Гості фільтрують меню за цими позначками. Ставте «Халяль», лише якщо ресторан може це підтвердити.',
+'Labels':'Мітки','Calories, kcal':'Калорійність, ккал','Served':'Подано','All day':'Увесь день','Availability':'Наявність',
+'Fill it in, then press Add to menu to show it to guests.':'Заповніть картку й натисніть «Додати в меню», щоб гості її побачили.','Changes show in the guest menu as you type.':'Зміни одразу видно в меню для гостей.',
+'Delete':'Видалити','Tap again to delete':'Натисніть ще раз, щоб видалити','Reset to original':'Повернути як було','Add to menu':'Додати в меню','Deleted':'Видалено',
+'Saved · live in the guest menu':'Збережено · уже в меню для гостей','Add a name and a price first':'Спершу додайте назву й ціну','That file is over 60 MB':'Файл більший за 60 МБ','This browser could not open that photo.':'Цей браузер не зміг відкрити фото.',
+'Saving the video…':'Зберігаємо відео…','Making the slideshow…':'Робимо слайдшоу…','Saving the photo…':'Зберігаємо фото…','This browser could not take that video. Try an MP4 file.':'Цей браузер не прийняв відео. Спробуйте файл MP4.','This browser could not save that photo.':'Цей браузер не зміг зберегти фото.',
+'Video saved · live in the guest menu':'Відео збережено · уже в меню для гостей','Slideshow saved · live in the guest menu':'Слайдшоу збережено · уже в меню для гостей','Photo saved · live in the guest menu':'Фото збережено · уже в меню для гостей',
+'Frame photos':'Кадрування фото','Closer':'Ближче','Drag the frame onto the dish. Use the slider to go closer, for a macro shot.':'Перетягніть рамку на страву. Повзунком можна наблизити для макрокадру.','Centre':'По центру','Back':'Назад','Make slideshow':'Зробити слайдшоу','Save photo':'Зберегти фото','Next photo':'Наступне фото',
+'New dish':'Нова страва','New drink':'Нова напій',
+// tables
+'Tables & QR codes':'Столи та QR-коди','Each code opens the menu already set to its table, so orders and waiter calls arrive with the table number.':'Кожен код відкриває меню вже з номером столу, тож замовлення й виклики приходять із номером столу.',
+'Fewer tables':'Менше столів','More tables':'Більше столів','Free':'Вільний','Preview':'Переглянути','Copy link':'Копіювати посилання','QR code unavailable':'QR-код недоступний',
+// reviews
+'Average rating':'Середня оцінка','Ratings':'Оцінки','Invited to Google (4–5★)':'Запрошено в Google (4–5★)','Private notes to you':'Особисті повідомлення вам','Your Google review link':'Ваше посилання на відгуки в Google',
+'Guests who tap "Leave a Google review" land straight on your review form.':'Гості, які натиснуть «Залишити відгук у Google», одразу потраплять на форму відгуку.','Link':'Посилання','Test the link ↗':'Перевірити посилання ↗',
+'Saved · guests go here':'Збережено · гості переходять сюди',"This doesn't look like a web link yet":'Це поки не схоже на вебпосилання',"This doesn't look like a web link yet. It should start with https://":'Це поки не схоже на вебпосилання. Воно має починатися з https://','Not set: guests get a Google Maps search for your name instead.':'Не задано: замість цього гості побачать пошук вашого закладу в Google Maps.',
+'Where to find it:':'Де його знайти:',"open your Google Business Profile (search your restaurant's name on Google while signed in), tap":'відкрийте свій профіль Google Business (знайдіть назву ресторану в Google, увійшовши в акаунт), натисніть','Ask for reviews':'Попросити відгуки','or':'або','Get more reviews':'Отримати більше відгуків',', and copy the link. It usually starts with g.page/r/.':' і скопіюйте посилання. Зазвичай воно починається з g.page/r/.',
+'How guests are asked':'Як ми просимо гостей','4–5 stars: a thank-you and a big "Leave a Google review" button.':'4–5 зірок: подяка і велика кнопка «Залишити відгук у Google».',
+'1–3 stars: the guest is first invited to tell you privately what went wrong, so you can fix it. A link to review on Google stays under it.':'1–3 зірки: спершу гостю пропонують особисто розповісти вам, що пішло не так, щоб ви могли це виправити. Посилання на відгук у Google лишається під формою.',
+"Google's rules forbid asking only happy guests for reviews, so the Google link is never hidden from anyone. This keeps your profile safe.":'Правила Google забороняють просити відгуки лише в задоволених гостей, тому посилання на Google ніколи не ховається. Так ваш профіль у безпеці.',
+'Latest ratings':'Останні оцінки',
+// brand
+'Your colours':'Ваші кольори','Type a colour code such as #0B0B0B, or tap the swatch to pick one. The phone on the right changes as you go.':'Введіть код кольору, наприклад #0B0B0B, або натисніть на зразок, щоб вибрати. Телефон праворуч змінюється одразу.',
+'Background':'Фон','Accent':'Акцент','Pick the background colour':'Вибрати колір фону','Background colour code':'Код кольору фону','Pick the accent colour':'Вибрати акцентний колір','Accent colour code':'Код акцентного кольору',
+'The page behind the menu, and dark parts like section headers.':'Сторінка під меню і темні частини, як-от заголовки розділів.','Prices, buttons, icons, the active section and the waiter button.':'Ціни, кнопки, іконки, активний розділ і кнопка офіціанта.',
+'Back to standard black & gold':'Повернути стандартні чорний і золотий','Ready-made pairs':'Готові пари','A quick start. You can fine-tune either colour after.':'Для швидкого старту. Будь-який колір можна потім підлаштувати.',
+'Black & gold':'Чорний і золотий','Navy & brass':'Темно-синій і латунь','Forest & cream':'Хвойний і кремовий','Espresso & caramel':'Еспресо і карамель','Ivory & bordeaux':'Слонова кістка і бордо','White & olive':'Білий і оливковий',
+'Colours are saved for each restaurant separately. Logos stay as they are, so a gold logo may need a version in the new colour.':'Кольори зберігаються окремо для кожного ресторану. Логотипи не змінюються, тож для золотого логотипа може знадобитися версія в новому кольорі.',
+'A mid-tone background makes text hard to read. Go clearly darker or clearly lighter.':'На фоні середньої яскравості текст важко читати. Виберіть помітно темніший або світліший.','Back to the standard colours':'Повернуто стандартні кольори','Easy to read':'Добре читається',
+// hours
+'Guest menu right now':'Меню для гостей зараз','Showing the guest menu as if it were the time below. Real guests always see the real time.':'Меню показано так, ніби зараз час нижче. Справжні гості завжди бачать реальний час.',
+'Guests see the menu by the real time. Pick another day and time to check how it looks then.':'Гості бачать меню за реальним часом. Виберіть інший день і час, щоб перевірити, як воно виглядатиме тоді.',
+'Day':'День','Time':'Час','Back to real time':'Повернутися до реального часу','Open':'Відчинено','Closed':'Зачинено','served now':'подається зараз','not now':'не зараз',
+'Opening hours':'Години роботи','Outside these hours guests can still look at the menu, but ordering is off and the menu says when you open. Closing after midnight is fine, for example 18:00–02:00.':'Поза цими годинами гості можуть переглядати меню, але замовлення вимкнене, а меню показує, коли ви відчиняєтеся. Можна працювати й після півночі, наприклад 18:00–02:00.',
+'to':'до',"Use Monday's hours for every day":'Застосувати години понеділка до всіх днів','Menus by time':'Меню за часом',
+"Dishes you put in a menu like Breakfast show in their own section, only at its hours. Outside them guests see the section greyed out, with the time it is served, and can't order from it.":'Страви, які ви додали в меню на зразок «Сніданку», показуються в окремому розділі лише в його години. Поза ними гості бачать розділ сірим із часом подачі й не можуть із нього замовити.',
+'Menu name':'Назва меню','On':'Увімк.','Off':'Вимк.','Starts':'Початок','Ends':'Кінець','No dishes yet.':'Страв ще немає.','Choose dishes':'Вибрати страви','+ Add a menu':'+ Додати меню',
+'every day':'щодня','Mon–Fri':'Пн–Пт','weekends':'вихідні','Menu deleted':'Меню видалено','Tap the cross again to delete this menu. Its dishes go back to their usual sections.':'Натисніть хрестик ще раз, щоб видалити це меню. Його страви повернуться у звичні розділи.',
+'Guest view is back to the real time':'Вигляд для гостя знову за реальним часом',
+'Mon':'Пн','Tue':'Вт','Wed':'Ср','Thu':'Чт','Fri':'Пт','Sat':'Сб','Sun':'Нд','Monday':'Понеділок','Tuesday':'Вівторок','Wednesday':'Середа','Thursday':'Четвер','Friday':'Пʼятниця','Saturday':'Субота','Sunday':'Неділя',
+'Apple Pay':'Apple Pay','Card':'Картка',
+'Champagne':'Шампанське','Sparkling wine':'Ігристе вино','White wine':'Біле вино','Orange wine':'Оранжеве вино','Rosé wine':'Рожеве вино','Red wine':'Червоне вино','Whisky':'Віскі','Rum':'Ром','Vodka':'Горілка','Tequila':'Текіла','Gin':'Джин','Brandy & cognac':'Бренді та коньяк','Liqueurs':'Лікери','Bitters & vermouth':'Біттери та вермут','dry':'сухе','semi-dry':'напівсухе','semi-sweet':'напівсолодке','Italy':'Італія','France':'Франція','Spain':'Іспанія','Germany':'Німеччина','Chile':'Чилі','Georgia':'Грузія','Ukraine':'Україна','New Zealand':'Нова Зеландія'
+};
+U['New dish']='Нова страва';U['New drink']='Новий напій';
+const TAG={New:'Новинка'};const BTN={Ready:'Готово',Served:'Подано'};const NB={'Live orders':'Замовлення','Guest view':'Для гостя'}; // "New" on a dish label button, not the order column
+const ST={new:'нове',preparing:'готується',ready:'готове',served:'подано'};
+const DAY=k=>U[k]||k;
+const R=[
+ [/^Table (\S+)$/,(m,t)=>`Стіл ${t}`],
+ [/^(\d+) min ago$/,(m,n)=>`${n} хв тому`],[/^(\d+) h (\d+) min ago$/,(m,h,n)=>`${h} год ${n} хв тому`],
+ [/^tips (.+)$/,(m,v)=>`чайові ${v}`],[/^Paid (\d+)%$/,(m,n)=>`Оплачено ${n}%`],[/^Spicy (\d)$/,(m,n)=>`Гострота ${n}`],
+ [/^(\d+) (dish|dishes)$/,(m,n)=>`${n} ${pl(+n,['страва','страви','страв'])}`],[/^(\d+) (drink|drinks)$/,(m,n)=>`${n} ${pl(+n,['напій','напої','напоїв'])}`],
+ [/^(\d+) sold out$/,(m,n)=>`закінчилось: ${n}`],[/^(\d+) hidden$/,(m,n)=>`приховано: ${n}`],[/^(\d+) edited$/,(m,n)=>`змінено: ${n}`],[/^(\d+) added$/,(m,n)=>`додано: ${n}`],
+ [/^Price of (.+)$/,(m,x)=>`Ціна: ${x}`],[/^Edit (.+)$/,(m,x)=>`Редагувати: ${x}`],[/^Delete (.+)$/,(m,x)=>`Видалити: ${x}`],[/^Take (.+) out of (.+)$/,(m,x,y)=>`Прибрати ${x} з меню ${y}`],
+ [/^(\w+) (opens|closes)$/,(m,d,o)=>`${DAY(d)}: ${o==='opens'?'відкриття':'закриття'}`],[/^Photo (\d+)$/,(m,n)=>`Фото ${n}`],[/^Frame photo (\d+) of (\d+)$/,(m,a,b)=>`Кадрування фото ${a} з ${b}`],
+ [/^\+ New dish for (.+)$/,(m,x)=>`+ Нова страва для ${x}`],[/^Now in (.+)$/,(m,x)=>`Зараз у ${x}`],[/^Calling: (.+)$/,(m,x)=>`Виклик: ${U[x]||x}`],[/^Order #(\d+)$/,(m,n)=>`Замовлення #${n}`],
+ [/^Price, (.)$/,(m,c)=>`Ціна, ${c}`],
+ [/^per (\d+) (g|ml)$/,(m,n,u)=>`за ${n} ${u==='g'?'г':'мл'}`],[/^([\d.,]+(?: ?\/ ?[\d.,]+)*) ?(g|ml|kcal)$/,(m,n,u)=>`${n} ${{g:'г',ml:'мл',kcal:'ккал'}[u]}`],
+ [/^tables in (.+?)\. In this demo the codes point to the demo link; for a real restaurant they would point to its own address\.$/,(m,v)=>`столів у ${v}. У демо коди ведуть на демо-посилання, а для справжнього ресторану вестимуть на його власну адресу.`],
+ [/^After paying, guests rate (.+?)\. Happy guests are invited to review you on Google\.$/,(m,v)=>`Після оплати гості оцінюють ${v}. Задоволених гостей запрошуємо залишити відгук у Google.`],
+ [/^Two colours make the guest menu look like (.+?)\. Everything else, like cards, lines and the gold button glow, is worked out from them\.$/,(m,v)=>`Два кольори роблять меню для гостей схожим на ${v}. Усе інше, як-от картки, лінії та сяйво кнопок, розраховується з них.`],
+ [/^When (.+?) is open, and menus served only at certain times, like breakfast\.$/,(m,v)=>`Коли ${v} працює, і меню, які подаються лише в певний час, як-от сніданок.`],
+ [/^Ticked dishes move into (.+?) and show only at its hours\. Untick to put a dish back in its usual section\.$/,(m,v)=>`Позначені страви переходять у ${v} і показуються лише в його години. Зніміть позначку, щоб повернути страву в звичний розділ.`],
+ [/^The accent is hard to see on this background \(contrast (.+?) : 1\)\. Prices, buttons and icons use the accent, so pick a lighter or darker one\. Aim for 3 : 1 or more\.$/,(m,r)=>`Акцент погано видно на цьому фоні (контраст ${r} : 1). Ціни, кнопки й іконки мають акцентний колір, тож виберіть світліший або темніший. Бажано 3 : 1 або більше.`],
+ [/^accent contrast (.+)$/,(m,r)=>`контраст акценту ${r}`],
+ [/^Guest view now shows (\w+) (.+)$/,(m,d,t)=>`Вигляд для гостя: ${DAY(d)} ${t}`],[/^Guest view switched to Table (\S+)$/,(m,t)=>`Вигляд для гостя: стіл ${t}`],[/^Link for Table (\S+) copied$/,(m,t)=>`Посилання для столу ${t} скопійовано`],
+ [/^Table (\S+): (new|preparing|ready|served)$/,(m,t,s)=>`Стіл ${t}: ${ST[s]}`],[/^Table (\S+) paid (.+?)( incl\. tip)?$/,(m,t,v,x)=>`Стіл ${t} оплатив ${v}${x?' з чайовими':''}`],
+ [/^(.+) is now in the menu$/,(m,x)=>`${x} тепер у меню`],
+ [/^(A vertical 3:4 video up to 60 MB, or photos: pick 1 for a cover, or 2 to 4 and they become a moving slideshow with slow zoom\. You frame each photo before saving\.)(.*)$/,(m,a,b)=>'Вертикальне відео 3:4 до 60 МБ або фото: 1 фото стане обкладинкою, а 2–4 перетворяться на рухоме слайдшоу з повільним наближенням. Кожне фото ви кадруєте перед збереженням.'+(b.match(/slideshow of (\d+)/)?` Зараз показується слайдшоу з ${b.match(/(\d+)/)[1]} фото.`:/uploaded video/.test(b)?' Зараз показується ваше завантажене відео.':'')],
+ [/^· (.+)$/,(m,x)=>{const r=tr1(x);return r==null?null:'· '+r}],
+ [/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)(, (Mon|Tue|Wed|Thu|Fri|Sat|Sun))+$/,m=>m.split(', ').map(DAY).join(', ')],
+ [/^(.+): (served now|not now)$/,(m,x,s)=>`${x}: ${U[s]}`]
+];
+let L=localStorage.getItem('mr-alang')||(/^(uk|ru|be)/i.test(navigator.language||'')?'uk':'en');
+function tr1(k,el){if(el){if(el.dataset&&el.dataset.v!==undefined&&TAG[k])return TAG[k];if(el.classList&&el.classList.contains('go')&&BTN[k])return BTN[k];if(el.classList&&el.classList.contains('fl')&&k==='Served')return 'Подача';if(el.classList&&el.classList.contains('nb')&&NB[k])return NB[k];}if(U[k]!=null)return U[k];for(const [re,f] of R){const m=k.match(re);if(m){const r=f(...m);if(r!=null)return r}}
+ if(k.includes(' · ')){const p=k.split(' · ');let hit=false;const o=p.map(x=>{const r=tr1(x);if(r!=null){hit=true;return r}return x});return hit?o.join(' · '):null}return null}
+function tr(s,el){if(L==='en')return null;const k=s.trim();if(!k)return null;const r=tr1(k,el);return r==null?null:s.replace(k,r)}
+const ATT=['placeholder','aria-label'];
+const doText=n=>{if(n.__tr!==undefined&&n.nodeValue===n.__tr)return;n.__en=n.nodeValue;const p=n.parentNode;const r=tr(n.__en,p&&p.nodeType===1?p:null);n.__tr=r==null?n.__en:r;if(n.nodeValue!==n.__tr)n.nodeValue=n.__tr};
+const doEl=e=>{for(const a of ATT){if(!e.hasAttribute(a))continue;const v=e.getAttribute(a),k='__en_'+a,kt='__tr_'+a;if(e[kt]!==undefined&&v===e[kt])continue;e[k]=v;const r=tr(v);e[kt]=r==null?v:r;if(v!==e[kt])e.setAttribute(a,e[kt])}};
+const SKIP={SCRIPT:1,STYLE:1,TEXTAREA:1};
+const walk=root=>{if(root.nodeType===3){if(!SKIP[root.parentNode&&root.parentNode.nodeName])doText(root);return}if(root.nodeType!==1||SKIP[root.nodeName])return;doEl(root);const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT,{acceptNode:n=>n.nodeType===1&&SKIP[n.nodeName]?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});let n;while(n=w.nextNode()){if(n.nodeType===3)doText(n);else doEl(n)}};
+let busy=false;
+const mo=new MutationObserver(ms=>{if(busy)return;busy=true;try{for(const m of ms){if(m.type==='characterData')walk(m.target);else if(m.type==='attributes')doEl(m.target);else m.addedNodes.forEach(walk)}}finally{busy=false}});
+const restore=()=>{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let n;while(n=w.nextNode()){if(n.nodeType===3){if(n.__en!==undefined){n.nodeValue=n.__en;delete n.__tr}}else for(const a of ATT){if(n['__en_'+a]!==undefined){n.setAttribute(a,n['__en_'+a]);delete n['__tr_'+a]}}}};
+const mark=()=>{document.documentElement.lang=L;document.querySelectorAll('[data-alang]').forEach(b=>b.classList.toggle('on',b.dataset.alang===L))};
+const setLang=l=>{mo.disconnect();restore();L=l;localStorage.setItem('mr-alang',l);window.ALOC=l==='uk'?'uk-UA':'en-GB';mark();if(window.adminRender)window.adminRender();walk(document.body);mo.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATT})};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-alang]');if(b)setLang(b.dataset.alang)});
+setLang(L);
+})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 {
@@ -278,7 +396,7 @@ const card=o=>`<div class="oc ${o.status}${fresh.has(o.num)?' fresh':''}"><div c
 const renderLive=()=>{
  const os=vOrders(),today=new Date().toDateString(),td=os.filter(o=>new Date(o.t).toDateString()===today),rev=td.reduce((a,o)=>a+o.total,0),cs=vCalls();
  const vp=pays.filter(p=>p.venue===ven&&new Date(p.t).toDateString()===today),tips=vp.reduce((a,p)=>a+(p.tip||0),0),rated=pays.filter(p=>p.venue===ven&&p.rating).sort((a,b)=>b.t-a.t).slice(0,5);
- const date=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+ const date=new Date().toLocaleDateString(window.ALOC||'en-GB',{weekday:'long',day:'numeric',month:'long'});
  $('#main').innerHTML=`<div class="hd"><div><h1>Live orders</h1><p>${VEN[ven].name} · ${date}</p></div></div>
  <div class="kpis"><div class="kpi"><b>${os.filter(o=>o.status!=='served').length}</b><span>Open orders</span></div><div class="kpi${cs.length?' al':''}"><b>${cs.length}</b><span>Waiter calls</span></div><div class="kpi"><b>${fm(rev)}</b><span>Revenue today${tips?' · tips '+fm(tips):''}</span></div><div class="kpi"><b>${td.length?fm(rev/td.length):'–'}</b><span>Average bill</span></div></div>
  <div class="calls">${cs.length?cs.sort((a,b)=>a.t-b.t).map(c=>`<div class="call"><div><b>Table ${esc(c.table)} · ${esc(c.type)}</b><small>${ago(c.t)}</small></div><button class="go" data-done="${c.id}">Done</button></div>`).join(''):'<span class="note">No waiter calls right now.</span>'}</div>
@@ -389,7 +507,7 @@ const pickDrawer=mi=>{editId=null;const S=sv(),m=S.menus[mi];const all=[...D.V[v
  <div class="dact"><button class="go" data-close>Done</button></div>`;$('#dw').classList.add('show')};
 const setMenuOf=(id,mi)=>{const S=sv();S.menus.forEach(m=>{m.items=m.items.filter(x=>x!==id)});if(mi!=null&&S.menus[mi])S.menus[mi].items.push(id);saveS()};
 const renderView=()=>{if(!D)return;if(view==='live')renderLive();else if(view==='menu')renderMenu();else if(view==='tables')renderTables();else if(view==='sched')renderSched();else if(view==='brand')renderBrand();else if(view==='reviews')renderReviews()};
-const renderAll=()=>{renderNav();renderView()};
+const renderAll=()=>{renderNav();renderView()};window.adminRender=()=>{if(D)renderAll()};
 
 // edits
 const same=(a,b)=>JSON.stringify(Array.isArray(a)?[...a].sort():a)===JSON.stringify(Array.isArray(b)?[...b].sort():b);
@@ -433,7 +551,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-clo
  if(d.hot!==undefined){setOv(editId,{hot:+d.hot});t.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t));return}
  if(d.edit){drawer(d.edit);return}
  if(d.new){const dr=d.new==='drink',id='u'+Date.now().toString(36),c=(dr?XCAT:DCAT).includes(cat)?cat:(dr?'soft':'mains');
-  const rec={id,venue:ven,cat:c,name:dr?'New drink':'New dish',price:0,w:'',st:'hide',tags:[],al:[],ing:'',kcal:'',veg:false,vegan:false,gf:false,halal:false,pork:false,hot:0};if(dr){rec.drink=1;rec.sub=''}
+  const rec={id,venue:ven,cat:c,name:window.ALOC==='uk-UA'?(dr?'Новий напій':'Нова страва'):(dr?'New drink':'New dish'),price:0,w:'',st:'hide',tags:[],al:[],ing:'',kcal:'',veg:false,vegan:false,gf:false,halal:false,pork:false,hot:0};if(dr){rec.drink=1;rec.sub=''}
   added.push(rec);LS.set('mr-add',added);renderMenu();drawer(id);setTimeout(()=>{const n=$('#dwb [data-f=name]');n.select()},60);return}
  if(d.cat2){setOv(editId,{cat:d.cat2});t.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t));return}
  if(d.pub){const x=item(d.pub);if(!x.name.trim()||!(x.price>0)){toast('Add a name and a price first');return}setOv(d.pub,{st:null});$('#dw').classList.remove('show');editId=null;toast(x.name+' is now in the menu');return}
