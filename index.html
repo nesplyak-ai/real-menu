@@ -76,7 +76,7 @@ code{unicode-bidi:isolate;direction:ltr}[dir=rtl] .fade svg{transform:scaleX(-1)
 .tab.on{color:var(--acc);font-weight:700}.tab.on i{border-bottom-color:transparent}
 .bar{position:relative}.tind{position:absolute;left:0;bottom:0;width:0;height:0;border:5px solid transparent;border-top:0;border-bottom-color:var(--acc);border-bottom-width:4px;transition:transform .4s cubic-bezier(.3,.7,.2,1);pointer-events:none}
 .tab.flash{animation:tflash .5s ease-out}@keyframes tflash{0%{text-shadow:0 0 0 transparent}35%{text-shadow:0 0 12px color-mix(in srgb,var(--acc) 85%,transparent)}100%{text-shadow:0 0 0 transparent}}
-.ch h2{opacity:.35;transition:opacity .45s ease-out}.ch.lit h2{opacity:1;animation:hglow 1.4s ease-out}@keyframes hglow{0%{text-shadow:0 0 0 transparent}35%{text-shadow:0 0 22px color-mix(in srgb,var(--acc) 60%,transparent),0 0 6px color-mix(in srgb,var(--acc) 35%,transparent)}100%{text-shadow:0 0 0 transparent}}
+.ch h2{opacity:.25;transition:opacity .6s ease-out}.ch.lit h2{opacity:1;animation:hglow 1.4s ease-out}@keyframes hglow{0%{text-shadow:0 0 0 transparent}35%{text-shadow:0 0 28px color-mix(in srgb,var(--acc) 72%,transparent),0 0 8px color-mix(in srgb,var(--acc) 45%,transparent)}100%{text-shadow:0 0 0 transparent}}
 @media (prefers-reduced-motion:reduce){.ch h2{opacity:1;animation:none!important}.tind{transition:none}.tab.flash{animation:none}}
 .fade{position:absolute;top:0;bottom:0;width:56px;pointer-events:none;display:flex;align-items:center;color:var(--mut);transition:opacity .2s}
 .fade.r{right:0;justify-content:flex-end;padding-right:6px;background:linear-gradient(90deg,transparent,var(--bg) 65%)}
@@ -426,7 +426,7 @@ document.querySelectorAll('.media').forEach(m=>vo.observe(m));
 // scroll spy
 so=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const k=en.target.id.slice(2);const t=bar.querySelector(`[data-c="${k}"]`),pv=bar.querySelector('.tab.on');document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));if(t&&pv&&pv!==t){t.classList.remove('flash');void t.offsetWidth;t.classList.add('flash');}moveInd();bar.scrollTo({left:t.offsetLeft-60,behavior:'smooth'});}}),{rootMargin:'-45% 0px -50% 0px'});
 document.querySelectorAll('.sec').forEach(s=>so.observe(s));
- if(ho)ho.disconnect();ho=new IntersectionObserver(es=>es.forEach(en=>{const c=en.target;if(en.isIntersecting)c.classList.add('lit');else if(en.boundingClientRect.top>0)c.classList.remove('lit');}),{threshold:.6});document.querySelectorAll('.ch').forEach(c=>ho.observe(c));
+ if(ho)ho.disconnect();ho=new IntersectionObserver(es=>es.forEach(en=>{const c=en.target;if(en.isIntersecting)c.classList.add('lit');else if(en.boundingClientRect.top>0)c.classList.remove('lit');}),{threshold:1,rootMargin:'0px 0px -40% 0px'});document.querySelectorAll('.ch').forEach(c=>ho.observe(c));
  fades();window.scrollTo(0,keep||0);
 };
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
