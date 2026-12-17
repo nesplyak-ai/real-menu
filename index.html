@@ -35,11 +35,12 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stro
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body><div id="sbar"></div>
 <div id="app">
 
 <style>
 header{position:sticky;top:0;z-index:20;transition:transform .25s ease;background:var(--tex),var(--bg);border-bottom:1px solid color-mix(in srgb,var(--acc) 70%,transparent);padding-top:env(safe-area-inset-top)}
+#sbar{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--sbar,#000);z-index:40;pointer-events:none}
 header.hide{transform:translateY(calc(-1*var(--th,64px)))}
 .top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:10px 16px 6px;min-height:72px}
 .side{display:flex;align-items:center;gap:10px}.side.r{justify-self:end}
@@ -359,7 +360,7 @@ const toHx=c=>'#'+c.map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).
 const mix=(a,b,t)=>toHx(a.map((v,i)=>v+(b[i]-v)*t));
 const lum=c=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);};return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2]);};
 const TV=['--tex','--tex2','--bg','--bg2','--card','--line','--ink','--mut','--acc','--brass','--on-acc'];
-const setBar=c=>{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=c;document.documentElement.style.backgroundColor=c;};
+const setBar=c=>{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=c;document.documentElement.style.backgroundColor=c;document.body.style.backgroundColor=c;document.documentElement.style.setProperty('--sbar',c);};
 const barOf=v=>{const T=(LS.get('mr-theme',{})||{})[v];return T&&hx(T.bg)?toHx(hx(T.bg)):'#0b0b0b';};
 const applyTheme=v=>{setBar(barOf(v));const T=(LS.get('mr-theme',{})||{})[v],r=document.documentElement.style;TV.forEach(k=>r.removeProperty(k));r.removeProperty('color-scheme');document.documentElement.classList.remove('lt');
  if(!T)return;const b=hx(T.bg),a=hx(T.acc),W=[255,255,255],K=[0,0,0];
@@ -591,7 +592,7 @@ $('#bbody').addEventListener('click',e=>{const t=e.target.closest('button');if(!
 $('#bbody').addEventListener('input',e=>{if(e.target.id==='bamt'){B.amt=e.target.value;const d=billData(),sh=share(d),tip=r2(sh*B.tip/100);const sm=$('.sm');if(sm)sm.innerHTML=`<div>Table total<b>${fm(d.total)}</b></div>${d.paid?`<div>Already paid<b>${fm(d.paid)}</b></div><div>Left to pay<b>${fm(d.rem)}</b></div>`:''}<div>Your share<b>${fm(sh)}</b></div><div>Tip<b>${fm(tip)}</b></div><div class="big">You pay<b>${fm(sh+tip)}</b></div>`;document.querySelectorAll('.paybtn').forEach(b=>b.disabled=!(sh>0));}});
 // hide top row on scroll down, show on scroll up
 const hdr=$('header'),topRow=$('.top');let lastY=scrollY;
-const setTh=()=>hdr.style.setProperty('--th',(topRow.offsetHeight+topRow.offsetTop)+'px');setTh();addEventListener('resize',setTh);
+const setTh=()=>{const r=topRow.getBoundingClientRect(),h=hdr.getBoundingClientRect();hdr.style.setProperty('--th',(r.bottom-h.top-(parseFloat(getComputedStyle(hdr).paddingTop)||0))+'px')};setTh();addEventListener('resize',setTh);
 addEventListener('scroll',()=>{const y=scrollY,d=y-lastY;if(window.__spl){lastY=y;return}if(Math.abs(d)<6)return;hdr.classList.toggle('hide',d>0&&y>140);lastY=y;},{passive:true});
 let mode=location.hash.includes('qr')?'qr':'search';
 const setHash=()=>history.replaceState(null,'','#'+cur+(mode==='qr'?'-qr':'')+(TBL!=='12'?'-'+TBL:''));
