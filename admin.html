@@ -285,6 +285,10 @@ const U={
 'After the dishes':'Після страв','First while served':'Першим, поки подається','Where it shows in the guest menu':'Де показувати в меню для гостей','Edit times':'Змінити час','No dishes yet. Add them in Hours & menus.':'Страв ще немає. Додайте їх у «Години та меню».',
 'Categories':'Категорії','Category name':'Назва категорії','Move up':'Вище','Move down':'Нижче','Delete category':'Видалити категорію','Dishes':'Страви','Drinks':'Напої','+ Dish category':'+ Категорія страв','+ Drink category':'+ Категорія напоїв','Back to standard categories':'Повернути стандартні категорії','Back to the standard categories':'Повернуто стандартні категорії','Category deleted':'Категорію видалено',
 "Rename, reorder or add categories, for example a kids' menu. The guest menu shows them in this order. A category can be deleted once it has no dishes: move them to another category in each dish's card.":'Перейменовуйте, змінюйте порядок або додавайте категорії, наприклад дитяче меню. Меню для гостей показує їх саме в цьому порядку. Категорію можна видалити, коли в ній немає страв: перенесіть їх в іншу категорію в картці кожної страви.',
+'Special offer':'Спецпропозиція','Instead of the logo screen, guests first see your offer. It stays on screen until the guest swipes up to the menu. Tapping it opens the dish you link below. Outside the dates and hours you set, the usual logo screen shows.':'Замість заставки з логотипом гості спершу бачать вашу пропозицію. Вона стоїть на екрані, доки гість не гортне вгору до меню. Натискання відкриває страву, яку ви вкажете нижче. Поза вказаними датами й годинами показується звичайна заставка.',
+'Upload image or video':'Завантажити фото або відео','Replace image or video':'Замінити фото або відео','Layout for the designer:':'Макет для дизайнера:',
+'vertical 9:16, 1080 × 1920 px. JPG or PNG, or MP4 video up to 15 seconds and 30 MB. Keep text and logos inside the middle: at least 150 px from the top, 380 px from the bottom (clock and the "Swipe up" hint) and 160 px from each side, because tall phones crop the sides.':'вертикальний 9:16, 1080 × 1920 px. JPG чи PNG, або відео MP4 до 15 секунд і 30 МБ. Текст і логотипи тримайте посередині: щонайменше 150 px від верху, 380 px від низу (годинник і підказка «Гортайте вгору») і 160 px від кожного боку, бо високі телефони обрізають боки.',
+'Now showing a sample offer.':'Зараз показано пропозицію-приклад.','Opens the dish':'Відкриває страву','From date':'З дати','To date':'До дати','Days':'Дні','From time':'З часу','To time':'До часу','Leave dates or times empty to show it every day, all day.':'Залиште дати чи час порожніми, щоб показувати щодня й цілий день.','Show the offer on the phone':'Показати пропозицію на телефоні','That file is too big':'Файл завеликий','This browser could not save that file.':'Цей браузер не зміг зберегти файл.','Video':'Відео',
 'Apple Pay':'Apple Pay','Card':'Картка',
 'Champagne':'Шампанське','Sparkling wine':'Ігристе вино','White wine':'Біле вино','Orange wine':'Оранжеве вино','Rosé wine':'Рожеве вино','Red wine':'Червоне вино','Whisky':'Віскі','Rum':'Ром','Vodka':'Горілка','Tequila':'Текіла','Gin':'Джин','Brandy & cognac':'Бренді та коньяк','Liqueurs':'Лікери','Bitters & vermouth':'Біттери та вермут','dry':'сухе','semi-dry':'напівсухе','semi-sweet':'напівсолодке','Italy':'Італія','France':'Франція','Spain':'Іспанія','Germany':'Німеччина','Chile':'Чилі','Georgia':'Грузія','Ukraine':'Україна','New Zealand':'Нова Зеландія'
 };
@@ -405,7 +409,7 @@ const pvHash=()=>`#${ven}-qr-${pvTable}`;
 const setPv=()=>{$('#pvt').textContent='Table '+pvTable;$('#pvo').href=BASE+pvHash();try{fr.contentWindow.location.replace('index.html'+pvHash())}catch(e){fr.src='index.html'+pvHash()}};
 fr.addEventListener('load',()=>{if(D)return;try{D=fr.contentWindow.MR}catch(e){D=null}
  if(!D||!D.V){$('#main').innerHTML='<div class="empty">The control panel could not read the menu data in this browser. Open it from the artifact page on claude.ai.</div>';return}
- if(!LS.get('mr-seeded',0))seed();renderAll();Promise.all(Object.keys(VEN).map(async v=>{try{const b=await IDB.get('splash-'+v+'.jpg');if(b)AM['splash-'+v]=URL.createObjectURL(b)}catch(e){}})).then(()=>{if(view==='brand')renderBrand()});Promise.all([...added.map(a=>a.id),...Object.keys(ov)].map(loadThumb)).then(()=>{if(view==='menu')renderMenu()});});
+ if(!LS.get('mr-seeded',0))seed();renderAll();Promise.all(Object.keys(VEN).map(async v=>{try{const b=await IDB.get('splash-'+v+'.jpg');if(b)AM['splash-'+v]=URL.createObjectURL(b);const o=await IDB.get('offer-'+v+'.jpg');if(o)AM['offer-'+v]=URL.createObjectURL(o)}catch(e){}})).then(()=>{if(view==='brand')renderBrand()});Promise.all([...added.map(a=>a.id),...Object.keys(ov)].map(loadThumb)).then(()=>{if(view==='menu')renderMenu()});});
 fr.src='index.html'+pvHash();
 
 // rendering
@@ -508,7 +512,7 @@ const renderBrand=()=>{const t=curTh();
 
 
 // opening screen (guest menu reads mr-splash; own photo in IndexedDB 'splash-<venue>.jpg')
-const SPL0={rox:{mode:'photo',src:'v/r05-s0.jpg',dim:55,logo:'auto'},batoni:{mode:'color',dim:55,logo:'auto'}};
+const SPL0={rox:{mode:'photo',src:'v/r05-s0.jpg',dim:55,logo:'auto',offer:{on:0,src:'v/offer-rox.jpg',dish:'r17'}},batoni:{mode:'color',dim:55,logo:'auto'}};
 let SPL=LS.get('mr-splash',{})||{};
 const spc=()=>({dim:55,logo:'auto',...(SPL0[ven]||{mode:'color'}),...(SPL[ven]||{})});
 const saveSp=(p,msg)=>{SPL[ven]={...(SPL[ven]||{}),...p};LS.set('mr-splash',SPL);if(msg!==false)toast(msg||'Saved · live in the guest menu')};
@@ -522,18 +526,37 @@ const splBox=()=>{const c=spc(),ph=c.mode==='photo',im=spImg(),bg=c.color||curTh
  :`<div class="crow"><div><b>Background</b></div><input type="color" data-spc value="${bg}" aria-label="Pick the opening screen colour"><input class="in" data-spx value="${bg}" maxlength="7" spellcheck="false" aria-label="Opening screen colour code"><small>Usually the same as the menu background. A white screen suits a logo made for white.</small></div>`}
  <div class="fl">Logo colour<div class="seg">${[['auto','Auto'],['orig','Original'],['white','White'],['black','Black']].map(([k,l])=>`<button data-splg="${k}" class="${c.logo===k?'on':''}">${l}</button>`).join('')}</div></div>
  <p class="note" style="margin:6px 0 0">Auto makes the logo white on a photo and dark on a light colour. If your logo only works on white, pick Colour with a white background.</p>
- <div style="margin-top:14px"><button class="go" data-spprev>Show on the phone</button></div></div>`};
+ <div style="margin-top:14px"><button class="go" data-spprev>Show on the phone</button></div></div>${offBox()}`};
+const ofc=()=>({...((SPL0[ven]||{}).offer||{}),...((SPL[ven]||{}).offer||{})});
+const saveOf=(p,msg)=>{const c=spc();saveSp({offer:{...ofc(),...p}},msg)};
+const offBox=()=>{const o=ofc(),on=!!o.on,im=o.own==='img'?(AM['offer-'+ven]||''):o.own==='vid'?'':(o.src||''),dishes=[...D.V[ven].items.filter(x=>!x.added).map(x=>item(x.id)),...added.filter(a=>a.venue===ven).map(a=>item(a.id))].filter(x=>x&&!x.drink&&x.st!=='hide');
+ return `<div class="box" id="ofbox"><h2>Special offer</h2><p class="note">Instead of the logo screen, guests first see your offer. It stays on screen until the guest swipes up to the menu. Tapping it opens the dish you link below. Outside the dates and hours you set, the usual logo screen shows.</p>
+ <div class="seg" style="margin:4px 0 14px"><button data-ofon="0" class="${on?'':'on'}">Off</button><button data-ofon="1" class="${on?'on':''}">On</button></div>
+ <div class="up"><span class="dv spv" style="aspect-ratio:9/16;${im?`background-image:url(${im})`:''}">${o.own==='vid'?'<small style="position:absolute;inset:auto 0 8px;text-align:center;color:#fff;font-size:11px;font-weight:700">Video</small>':''}</span><div class="ubs"><label class="go g2 ub">${o.own?'Replace':'Upload'} image or video<input type="file" accept="image/*,video/mp4,video/webm,video/quicktime" data-ofup hidden></label><small><b style="color:var(--ink)">Layout for the designer:</b> vertical 9:16, 1080 × 1920 px. JPG or PNG, or MP4 video up to 15 seconds and 30 MB. Keep text and logos inside the middle: at least 150 px from the top, 380 px from the bottom (clock and the "Swipe up" hint) and 160 px from each side, because tall phones crop the sides.${o.own?'':' <span>Now showing a sample offer.</span>'}</small></div></div>
+ <label class="fl" style="margin-top:12px">Opens the dish<select class="in" data-ofdish><option value="">None</option>${dishes.map(x=>`<option value="${x.id}"${o.dish===x.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
+ <div class="two"><label class="fl">From date<input class="in" type="date" data-ofd="d1" value="${o.d1||''}"></label><label class="fl">To date<input class="in" type="date" data-ofd="d2" value="${o.d2||''}"></label></div>
+ <div class="fl">Days<div class="dys">${DSH.map((d,i)=>`<button data-ofday="${i}" class="${!o.days||!o.days.length||o.days.includes(i)?'on':''}">${d}</button>`).join('')}</div></div>
+ <div class="two"><label class="fl">From time<input class="in" type="time" data-ofd="h1" value="${o.h1||''}"></label><label class="fl">To time<input class="in" type="time" data-ofd="h2" value="${o.h2||''}"></label></div>
+ <p class="note" style="margin:6px 0 0">Leave dates or times empty to show it every day, all day.</p>
+ <div style="margin-top:14px"><button class="go" data-ofprev>Show the offer on the phone</button></div></div>`};
 const fit916=f=>new Promise(async res=>{const u=URL.createObjectURL(f),im=new Image();im.src=u;await im.decode();const c=document.createElement('canvas');c.width=1080;c.height=1920;const g=c.getContext('2d'),r=Math.max(1080/im.naturalWidth,1920/im.naturalHeight),w=im.naturalWidth*r,hh=im.naturalHeight*r;g.drawImage(im,(1080-w)/2,(1920-hh)/2,w,hh);URL.revokeObjectURL(u);c.toBlob(res,'image/jpeg',.82)});
 const spPrev=()=>{try{if(window.matchMedia('(max-width:900px)').matches){view='preview';renderNav()}fr.contentWindow.mrSplash(true)}catch(e){}};
 $('#main').addEventListener('click',e=>{const t=e.target.closest('button');if(!t||view!=='brand')return;const d=t.dataset;
  if(d.spmode){saveSp({mode:d.spmode});renderBrand();return}
  if(d.splg){saveSp({logo:d.splg});renderBrand();return}
- if(d.spprev!==undefined)spPrev()});
+ if(d.spprev!==undefined)spPrev();
+ if(d.ofon){saveOf({on:d.ofon==='1'?1:0});renderBrand();return}
+ if(d.ofday){const o=ofc();let ds=o.days&&o.days.length?[...o.days]:[0,1,2,3,4,5,6];const i=+d.ofday;ds=ds.includes(i)?ds.filter(x=>x!==i):[...ds,i].sort();saveOf({days:ds.length===7?[]:ds});renderBrand();return}
+ if(d.ofprev!==undefined){try{if(window.matchMedia('(max-width:900px)').matches){view='preview';renderNav()}fr.contentWindow.mrSplash('offer')}catch(e){}}});
 $('#main').addEventListener('input',e=>{const d=e.target.dataset;if(view!=='brand')return;
+ if(d.ofd){const k=d.ofd,v=e.target.value;clearTimeout(dt.of);dt.of=setTimeout(()=>saveOf({[k]:v}),400);return}
+ if(d.ofdish!==undefined){saveOf({dish:e.target.value});return}
  if(d.spdim!==undefined){const v=+e.target.value;$('#spdv').textContent=v+'%';const i=$('.spv i');if(i)i.style.opacity=v/100;clearTimeout(dt.sp);dt.sp=setTimeout(()=>saveSp({dim:v}),300);return}
  if(d.spc!==undefined){const v=e.target.value.toUpperCase();$('[data-spx]').value=v;clearTimeout(dt.sp);dt.sp=setTimeout(()=>saveSp({color:v}),300);return}
  if(d.spx!==undefined){const c=hx(e.target.value);if(!c)return;const v='#'+c.map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase();$('[data-spc]').value=v;clearTimeout(dt.sp);dt.sp=setTimeout(()=>saveSp({color:v}),400)}});
-$('#main').addEventListener('change',async e=>{if(e.target.dataset.spup===undefined)return;const f=e.target.files&&e.target.files[0];if(!f)return;toast('Saving the photo…');
+$('#main').addEventListener('change',async e=>{if(e.target.dataset.ofup!==undefined){const f=e.target.files&&e.target.files[0];if(!f)return;const vid=/^video/.test(f.type);if(f.size>(vid?30:20)*1048576){toast('That file is too big');return}toast(vid?'Saving the video…':'Saving the photo…');
+  try{if(vid){await IDB.put('offer-'+ven+'.mp4',f);saveOf({own:'vid'},'Video saved · live in the guest menu')}else{const b=await fit916(f);await IDB.put('offer-'+ven+'.jpg',b);const k='offer-'+ven;if(AM[k])URL.revokeObjectURL(AM[k]);AM[k]=URL.createObjectURL(b);saveOf({own:'img'},'Photo saved · live in the guest menu')}renderBrand()}catch(err){toast('This browser could not save that file.')}return}
+ if(e.target.dataset.spup===undefined)return;const f=e.target.files&&e.target.files[0];if(!f)return;toast('Saving the photo…');
  try{const b=await fit916(f);await IDB.put('splash-'+ven+'.jpg',b);await loadSpImg();saveSp({own:1,mode:'photo'},'Photo saved · live in the guest menu');renderBrand()}catch(err){toast('This browser could not save that photo.')}});
 
 // hours & time-limited menus (guest menu reads mr-sched; demo clock mr-simtime)
@@ -709,7 +732,7 @@ $('#main').addEventListener('change',e=>{const id=e.target.dataset.price;if(!id)
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#dw').classList.contains('show')){$('#dw').classList.remove('show');editId=null}});
 $('#snd').addEventListener('click',()=>{sound=!sound;if(sound&&!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}$('#snd').textContent='Sound alerts: '+(sound?'on':'off');beep()});
 $('#rst').addEventListener('click',e=>{const b=e.currentTarget;if(!b.classList.contains('warn')){b.classList.add('warn');b.textContent='Tap again to reset';setTimeout(()=>{b.classList.remove('warn');b.textContent='Reset demo data'},3000);return}
- b.classList.remove('warn');b.textContent='Reset demo data';[...added.map(a=>a.id),...Object.keys(ov)].forEach(id=>['.jpg','.mp4','.p0','.p1','.p2','.p3'].forEach(x=>IDB.del(id+x).catch(()=>{})));added=[];LS.set('mr-add',added);ov={};LS.set('mr-ov',ov);pays=[];LS.set('mr-pays',pays);tcount={rox:20,batoni:16};LS.set('mr-tables',tcount);SCH={};LS.set('mr-sched',SCH);SPL={};LS.set('mr-splash',SPL);Object.keys(VEN).forEach(v=>IDB.del('splash-'+v+'.jpg').catch(()=>{}));THM={};LS.set('mr-theme',THM);REV={};LS.set('mr-reviews',REV);localStorage.removeItem('mr-simtime');if(D)seed();renderAll();toast('Demo data reset')});
+ b.classList.remove('warn');b.textContent='Reset demo data';[...added.map(a=>a.id),...Object.keys(ov)].forEach(id=>['.jpg','.mp4','.p0','.p1','.p2','.p3'].forEach(x=>IDB.del(id+x).catch(()=>{})));added=[];LS.set('mr-add',added);ov={};LS.set('mr-ov',ov);pays=[];LS.set('mr-pays',pays);tcount={rox:20,batoni:16};LS.set('mr-tables',tcount);SCH={};LS.set('mr-sched',SCH);SPL={};LS.set('mr-splash',SPL);Object.keys(VEN).forEach(v=>['splash-'+v+'.jpg','offer-'+v+'.jpg','offer-'+v+'.mp4'].forEach(k=>IDB.del(k).catch(()=>{})));THM={};LS.set('mr-theme',THM);REV={};LS.set('mr-reviews',REV);localStorage.removeItem('mr-simtime');if(D)seed();renderAll();toast('Demo data reset')});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(['live','menu','tables','sched','brand','reviews'].includes(h)&&h!==view){view=h;renderAll()}});
 addEventListener('storage',e=>{
  if(e.key==='mr-orders'){const old=new Set(orders.map(o=>o.num));orders=LS.get('mr-orders',[]);const nw=orders.filter(o=>!old.has(o.num));
