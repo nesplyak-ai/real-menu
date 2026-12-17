@@ -12,7 +12,9 @@
 <style>
 html.lt img[src$="roxolana.svg"]{filter:brightness(0);opacity:.85}
 #splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;transition:transform .8s cubic-bezier(.7,0,.2,1),opacity .4s;touch-action:none}
-#splash.up{transform:translateY(-100%)}#splash.fade{opacity:0}
+#splash.up{transform:translateY(-100%)}
+html.splashing body>*:not(#splash){transform:translateY(var(--sph,100vh))}
+html.sp-go body>*:not(#splash){transition:transform .8s cubic-bezier(.7,0,.2,1)}#splash.fade{opacity:0}
 #splash .sp-bg{position:absolute;inset:0;background:center/cover no-repeat}#splash .sp-bg.in{animation:spz 2.4s ease-out both}
 @keyframes spz{from{transform:scale(1.08);filter:brightness(.7)}to{transform:scale(1);filter:none}}
 #splash .sp-dim{position:absolute;inset:0;background:linear-gradient(180deg,#000 0%,rgba(0,0,0,.75) 45%,#000 100%)}
@@ -594,11 +596,11 @@ window.mrSplash=(force)=>{const v=cur,c=splCfg(v);let seen=false;try{seen=sessio
  const photo=c.mode==='photo',light=!photo&&lum(hx(bg))>.4,lg=c.logo==='auto'?(photo?'white':light?'black':'orig'):c.logo;
  const el=document.createElement('div');el.id='splash';el.setAttribute('aria-hidden','true');
  el.innerHTML=`<div class="sp-bg" style="background-color:${bg}"></div>${photo?`<div class="sp-dim" style="opacity:${Math.max(0,Math.min(90,+c.dim||0))/100}"></div>`:''}<div class="sp-logo brand lg-${lg}">${V[v].brand}</div><div class="sp-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></div>`;
- el.style.color=light?'#1c1915':'#f2ede4';document.body.append(el);document.documentElement.classList.add('splashing');
+ el.style.color=light?'#1c1915':'#f2ede4';document.body.append(el);const R=document.documentElement;R.style.setProperty('--sph',innerHeight+'px');R.classList.add('splashing');
  if(photo){const setP=u=>{const b=el.querySelector('.sp-bg');const im=new Image();im.onload=()=>{b.style.backgroundImage=`url(${u})`;b.classList.add('in')};im.src=u};
   if(c.own)IDB.get('splash-'+v+'.jpg').then(b=>b&&setP(URL.createObjectURL(b))).catch(()=>{});else if(c.src)setP(c.src);}
  let calm=false;try{calm=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
- return new Promise(res=>{let done=false,tm;const go=()=>{if(done)return;done=true;clearTimeout(tm);el.classList.add(calm?'fade':'up');document.documentElement.classList.remove('splashing');setTimeout(()=>{el.remove();res()},calm?400:850)};
+ return new Promise(res=>{let done=false,tm;const go=()=>{if(done)return;done=true;clearTimeout(tm);if(!calm)R.classList.add('sp-go');el.classList.add(calm?'fade':'up');R.classList.remove('splashing');setTimeout(()=>{el.remove();R.classList.remove('sp-go');res()},calm?400:850)};
   el.addEventListener('pointerdown',go);tm=setTimeout(go,force?1600:1500);});};
 window.mrSplashP=window.mrSplash();
 /* ---- auto language ---- */
