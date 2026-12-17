@@ -67,7 +67,7 @@ code{unicode-bidi:isolate;direction:ltr}[dir=rtl] .fade svg{transform:scaleX(-1)
 .barw{position:relative}
 .bar{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding:0 40px 0 8px;scroll-padding:0 40px 0 8px;scroll-snap-type:x proximity}
 .bar::-webkit-scrollbar{display:none}
-.tab{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 10px 0;color:var(--mut);font-size:11px;font-weight:500;scroll-snap-align:start;min-height:56px}
+.tab{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;padding:12px 12px 0;color:var(--mut);font-size:14px;font-weight:600;letter-spacing:.01em;scroll-snap-align:start;min-height:48px}
 .tab i{display:block;width:20px;height:2px;border-radius:1px;margin-top:2px}
 .tab.on{color:var(--acc);font-weight:700}.tab.on i{background:var(--acc)}
 .fade{position:absolute;top:0;bottom:0;width:56px;pointer-events:none;display:flex;align-items:center;color:var(--mut);transition:opacity .2s}
@@ -394,14 +394,14 @@ const render=(key,keep)=>{const v=V[key];applyTheme(key);ALL=v.items.filter(x=>x
  const tg=m=>({k:'m-'+m.id,l:m.name,m,on:mActive(m,T0),items:ALL.filter(x=>inTm(x.id)===m)}),cg=([k,l])=>({k,l,items:ALL.filter(x=>x.cat===k&&!inTm(x.id))});
  const cats=[...TM.filter(m=>mActive(m,T0)).map(tg),...CATS.filter(([k])=>!XC.includes(k)).map(cg),...TM.filter(m=>!mActive(m,T0)).map(tg),...CATS.filter(([k])=>XC.includes(k)).map(cg)].filter(g=>g.items.length);
  renderHours();
- bar.innerHTML=cats.map((g,i)=>`<button class="tab${i?'':' on'}" data-c="${g.k}">${ic(g.m?'sun':g.k)}${g.l}<i></i></button>`).join('');bar.scrollLeft=0;
+ bar.innerHTML=cats.map((g,i)=>`<button class="tab${i?'':' on'}" data-c="${g.k}">${g.l}<i></i></button>`).join('');bar.scrollLeft=0;
  if(vo)vo.disconnect();if(so)so.disconnect();
 $('#feed').innerHTML=cats.map(g=>{const k=g.k,l=g.l,items=g.items;
  let ps;const body=items.map(x=>x.drink?(x.sub&&x.sub!==ps?`<div class="dsub">${ps=x.sub}</div>`:'')+`<div class="drink"><div class="t"><b>${x.name}</b><small>${x.w} · <span style="color:var(--acc);font-weight:700">${x.pt||fm(x.price)}</span></small></div>${addBtn(x.id)}</div>`:
  `<article class="dish${x.st==='out'?' so':''}"><div class="tr"><div class="t"><h3>${x.name}</h3><div class="meta">${x.w}<span>·</span><span class="p">${fm(x.price)}</span>${dIcons(x)}${x.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div></div>${addBtn(x.id)}</div>
  <div class="media${src(x.id,'jpg')||src(x.id,'mp4')?'':' nm'}" data-v="${x.id}" style="${slideUrls(x)?`background-image:url(${slideUrls(x)[0]})`:src(x.id,'jpg')?`background-image:url(${src(x.id,'jpg')})`:''}">${slideUrls(x)?kbHTML(slideUrls(x)):`<video muted loop playsinline preload="none"${src(x.id,'jpg')?` poster="${src(x.id,'jpg')}"`:''}></video>`}<span class="hint">Tap for details</span>
  <div class="det"><h4>INGREDIENTS</h4><p>${x.ing}</p><hr>${dChips(x)}<h4>ALLERGENS</h4><div class="chips">${x.al.map(a=>`<span class="tag">${a}</span>`).join('')}</div><hr><div class="nut"><div><b>${x.kcal}</b><span>kcal</span></div><div><b>${x.w}</b><span>portion</span></div></div><div class="f">Ask staff about other allergies<b>✕ Close</b></div></div></div></article>`).join('');
- return `<section class="sec${g.m&&!g.on?' off':''}" id="c-${k}"><div class="ch"><span class="ci">${ic(g.m?'sun':k)}</span><div><h2>${esc(l)}</h2><small>${items.length} ${items[0]&&items[0].drink?(items.length===1?'drink':'drinks'):(items.length===1?'dish':'dishes')}${g.m?' · '+g.m.from+'–'+g.m.to:''}</small></div></div>${g.m&&!g.on?`<div class="tmn">${ic('sun')}<span>Served from ${g.m.from} to ${g.m.to}</span></div>`:''}${body}</section>`;}).join('');
+ return `<section class="sec${g.m&&!g.on?' off':''}" id="c-${k}"><div class="ch"><div><h2>${esc(l)}</h2><small>${items.length} ${items[0]&&items[0].drink?(items.length===1?'drink':'drinks'):(items.length===1?'dish':'dishes')}${g.m?' · '+g.m.from+'–'+g.m.to:''}</small></div></div>${g.m&&!g.on?`<div class="tmn">${ic('sun')}<span>Served from ${g.m.from} to ${g.m.to}</span></div>`:''}${body}</section>`;}).join('');
 // video play when visible
 vo=new IntersectionObserver(es=>es.forEach(en=>{const m=en.target,v=m.querySelector('video');if(!v){m.classList.toggle('play',en.isIntersecting);return;}
  if(en.isIntersecting&&en.intersectionRatio>.5){if(!v.src&&src(m.dataset.v,'mp4')){v.src=src(m.dataset.v,'mp4');v.addEventListener('playing',()=>v.classList.add('ready'),{once:true});}v.play().catch(()=>{});}
