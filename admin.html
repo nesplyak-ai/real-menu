@@ -363,7 +363,7 @@ const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 LS.get('mr-venues',[]).forEach(c=>{if(!c||!/^[a-z0-9]+$/.test(c.id))return;if(VEN[c.id]){if(c.logo)VEN[c.id].th=c.logo;return}VEN[c.id]={name:c.name,sub:c.cuisine||'',th:c.logo||''}});
 const QV=(new URLSearchParams(location.search).get('v')||location.search.slice(1).split('&')[0]||'').toLowerCase();
 let D=null,ven=VEN[QV]?QV:'rox';for(const k in VEN)if(k!==ven)delete VEN[k];
-(()=>{const PIN=String((LS.get('mr-pins',{})||{})[ven]||'1234'),OK=LS.get('mr-pin-ok',{})||{};if(OK[ven]===PIN)return;
+(()=>{const PIN=String((LS.get('mr-pins',{})||{})[ven]||'6565'),OK=LS.get('mr-pin-ok',{})||{};if(OK[ven]===PIN)return;
  const g=document.createElement('div');g.id='pin';g.innerHTML=`<form><b>${esc(VEN[ven].name)}</b><h2>Enter the panel code</h2><input type="password" inputmode="numeric" autocomplete="off" maxlength="6" aria-label="Panel code"><p class="pe"></p><button class="go" type="submit">Enter the panel</button><small>Ask the manager for the code.</small></form>`;document.body.append(g);
  const i=g.querySelector('input'),e=g.querySelector('.pe');setTimeout(()=>i.focus(),50);
  g.querySelector('form').addEventListener('submit',ev=>{ev.preventDefault();if(i.value.trim()===PIN){OK[ven]=PIN;LS.set('mr-pin-ok',OK);g.remove();}else{e.textContent='Wrong code';i.value='';g.querySelector('form').animate([{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'translateX(0)'}],{duration:260});i.focus();}});})();
