@@ -379,6 +379,8 @@ const inWin=(days,from,to,t)=>{const f=hm(from);let e=hm(to);if(e<=f)e+=1440;if(
 const isOpen=(v,t=nowDM())=>{const h=sched(v).hours;if(!h||!h.length)return true;return h.some((w,d)=>w&&inWin([d],w[0],w[1],t));};
 const nextStart=(days,from,t)=>{for(let k=0;k<8;k++){const d=(t.d+k)%7;if(days.includes(d)&&(k>0||hm(from)>t.m))return{k,d,at:from};}return null;};
 const nextOpen=(v,t=nowDM())=>{const h=sched(v).hours||[];for(let k=0;k<8;k++){const d=(t.d+k)%7,w=h[d];if(w&&(k>0||hm(w[0])>t.m))return{k,d,at:w[0]};}return null;};
+const closeIn=(v,t=nowDM())=>{const h=sched(v).hours||[];for(const d of [t.d,(t.d+6)%7]){const w=h[d];if(!w)continue;const f=hm(w[0]);let e=hm(w[1]);if(e<=f)e+=1440;const m=d===t.d?t.m:t.m+1440;if(m>=f&&m<e)return{left:e-m,at:w[1]};}return null;};
+const LITE=(()=>{const c=navigator.connection;return !!(c&&(c.saveData||/(^|-)2g$/.test(c.effectiveType||'')));})();
 const whenTxt=n=>n?(n.k===0?'today':n.k===1?'tomorrow':'on '+DAYS[n.d])+' at '+n.at:'';
 const tMenus=v=>(sched(v).menus||[]).filter(m=>m.on&&m.items&&m.items.length);
 const menuOf=(v,id)=>tMenus(v).find(m=>m.items.includes(id));
@@ -412,7 +414,7 @@ const render=(key,keep)=>{const v=V[key];applyTheme(key);ALL=v.items.filter(x=>x
  $('#brand').innerHTML=v.brand;$('#staffA').href='admin.html'+(key==='rox'?'':'?v='+key);document.title=v.name+' video menu demo';
  const T0=nowDM(),TM=tMenus(key),inTm=id=>TM.find(m=>m.items.includes(id)),XC=['cocktails','wine','beer','spirits','soft','coffee'];
  const opn=isOpen(key,T0),no=opn?null:nextOpen(key,T0);
- $('#hbar').innerHTML=opn?'':`<div class="dbar"><span>Closed now${no?' · opens '+whenTxt(no):''}</span></div>`;
+ const ci=opn&&closeIn(key,T0);$('#hbar').innerHTML=opn?(ci&&ci.left<=30?`<div class="dbar"><span>Kitchen closes at ${ci.at} · last orders</span></div>`:''):`<div class="dbar"><span>Closed now${no?' · opens '+whenTxt(no):''}</span></div>`;
  const tg=m=>({k:'m-'+m.id,l:m.name,m,on:mActive(m,T0),items:ALL.filter(x=>inTm(x.id)===m)}),cg=([k,l])=>({k,l,items:ALL.filter(x=>x.cat===k&&!inTm(x.id))});
  const top=m=>m.first&&mActive(m,T0),CL=catList(key);const cats=[...TM.filter(top).map(tg),...CL.filter(c=>!c[2]).map(cg),...TM.filter(m=>!top(m)).map(tg),...CL.filter(c=>c[2]).map(cg)].filter(g=>g.items.length);
  renderHours();
@@ -426,7 +428,7 @@ $('#feed').innerHTML=cats.map(g=>{const k=g.k,l=g.l,items=g.items;
  return `<section class="sec${g.m&&!g.on?' off':''}" id="c-${k}"><div class="ch"><div><h2>${esc(l)}</h2><small>${items.length} ${items[0]&&items[0].drink?(items.length===1?'drink':'drinks'):(items.length===1?'dish':'dishes')}${g.m?' · '+g.m.from+'–'+g.m.to:''}</small></div></div>${g.m&&!g.on?`<div class="tmn">${ic('sun')}<span>Served from ${g.m.from} to ${g.m.to}</span></div>`:''}${body}</section>`;}).join('');
 // video play when visible
 vo=new IntersectionObserver(es=>es.forEach(en=>{const m=en.target,v=m.querySelector('video');if(!v){m.classList.toggle('play',en.isIntersecting);return;}
- if(en.isIntersecting&&en.intersectionRatio>.5){if(!v.src&&src(m.dataset.v,'mp4')){v.src=src(m.dataset.v,'mp4');v.addEventListener('playing',()=>v.classList.add('ready'),{once:true});}v.play().catch(()=>{});}
+ if(en.isIntersecting&&en.intersectionRatio>.5){if(LITE&&!v.src)return;if(!v.src&&src(m.dataset.v,'mp4')){v.src=src(m.dataset.v,'mp4');v.addEventListener('playing',()=>v.classList.add('ready'),{once:true});}v.play().catch(()=>{});}
  else if(v.src)v.pause();}),{threshold:[0,.5,.8]});
 document.querySelectorAll('.media').forEach(m=>vo.observe(m));
 // scroll spy
@@ -663,6 +665,7 @@ const units=s=>L==='uk'?s.replace(/(\d) g\b/g,'$1 г').replace(/(\d) ml\b/g,'$1 
 const R=[
  [/^(\d+) (dish|dishes) · (\d\d:\d\d–\d\d:\d\d)$/,(m,n,x,w)=>[`${n} ${P.n(+n,['страва','страви','страв'])} · ${w}`,`${n} ${pl3(+n,'danie','dania','dań')} · ${w}`,`${n} ${+n===1?'Gericht':'Gerichte'} · ${w}`,`${n} ${+n===1?'طبق':'أطباق'} · ${w}`]],
  [/^Served from (\d\d:\d\d) to (\d\d:\d\d)$/,(m,a,b)=>[`Подається з ${a} до ${b}`,`Serwowane od ${a} do ${b}`,`Serviert von ${a} bis ${b}`,`يُقدَّم من ${a} إلى ${b}`]],
+ [/^Kitchen closes at (\d\d:\d\d) · last orders$/,(m,a)=>[`Кухня закривається о ${a} · останні замовлення`,`Kuchnia zamyka się o ${a} · ostatnie zamówienia`,`Küche schließt um ${a} · letzte Bestellungen`,`المطبخ يغلق الساعة ${a} · آخر الطلبات`]],
  [/^Closed now$/,()=>['Зараз зачинено','Teraz zamknięte','Jetzt geschlossen','مغلق الآن']],
  [/^Closed now · opens (today|tomorrow|on (\w+)) at (\d\d:\d\d)$/,(m,w,d,a)=>{const DI=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].indexOf(d);
   const uk=w==='today'?'сьогодні':w==='tomorrow'?'завтра':'в '+['понеділок','вівторок','середу','четвер',"п'ятницю",'суботу','неділю'][DI];
